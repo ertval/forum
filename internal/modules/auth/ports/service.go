@@ -13,11 +13,11 @@ import (
 type AuthService interface {
 	// Register creates a new user account.
 	// Returns the created user ID and session, or an error if registration fails.
-	Register(ctx context.Context, email, username, password string) (userID int, session *domain.Session, err error)
+	Register(ctx context.Context, email, username, password, ipAddress, userAgent string) (userID int, session *domain.Session, err error)
 
 	// Login authenticates a user with email and password.
 	// Returns a session if authentication succeeds, or an error if it fails.
-	Login(ctx context.Context, email, password string) (*domain.Session, error)
+	Login(ctx context.Context, email, password, ipAddress, userAgent string) (*domain.Session, error)
 
 	// Logout invalidates the session with the given token.
 	// Returns an error if the session doesn't exist or logout fails.

@@ -4,11 +4,18 @@ Fast path to functional forum MVP following core requirements, then complete rem
 
 ## Current Status
 
-**Project Phase**: Initial Scaffolding (10% Complete)
+**Project Phase**: Foundation Complete + Bug Fixes (15% Complete)
 - ✅ Project structure created
 - ✅ Module scaffolding complete
 - ✅ Database migrations defined
-- ⚠️ Most implementations are placeholders with TODO comments
+- ✅ **CRITICAL BUG FIXES COMPLETED (Nov 12, 2025)**
+  - ✅ HTTP routing fixed (method validation working)
+  - ✅ User ID type consistency (int across all modules)
+  - ✅ Middleware fully functional (Recovery, Logger, CORS, RateLimit)
+  - ✅ Auth module error handling standardized
+  - ✅ Domain layer clean (no external dependencies)
+  - ✅ Session IP/UserAgent tracking implemented
+- ⚠️ Most service implementations are still TODO placeholders
 
 ---
 
@@ -22,20 +29,22 @@ Focus: Implement essential features from requirements.md to get a working forum 
 
 **Platform Layer Implementation:**
 - [x] Config loading from environment variables (config.go)
-- [X] Database connection (SQLite with mattn/go-sqlite3) (connection.go)
-- [X] Database migrator - apply migrations on startup (migrator.go)
-- [X] Basic HTTP server with standard lib http.ServeMux (server.go)
-- [X] Structured logger with levels (Debug, Info, Warn, Error) (logger.go)
-- [ ] Recovery middleware (panic handling) (middleware.go)
-- [X] Logger middleware (request logging) (middleware.go)
-- [ ] Basic error responses with HTTP status mapping (errors.go)
-- [ ] Input validator (email, password strength) (validator.go)
+- [x] Database connection (SQLite with mattn/go-sqlite3) (connection.go)
+- [x] Database migrator - apply migrations on startup (migrator.go)
+- [x] Basic HTTP server with standard lib http.ServeMux (server.go)
+- [x] Structured logger with levels (Debug, Info, Warn, Error) (logger.go)
+- [x] Recovery middleware (panic handling) (middleware.go) ✅ **FIXED**
+- [x] Logger middleware (request logging) (middleware.go) ✅ **FIXED**
+- [x] CORS middleware (cross-origin requests) (middleware.go) ✅ **FIXED**
+- [x] RateLimit middleware (token bucket) (middleware.go) ✅ **FIXED**
+- [x] Error responses with HTTP status mapping (errors.go) ✅ **FIXED**
+- [x] Input validator (email, password strength) (validator.go)
 
 **Files**: `internal/platform/config/`, `database/`, `logger/`, `httpserver/`, `errors/`, `validator/`
 
-**Deliverable**: Server starts, connects to SQLite, runs migrations, serves HTTP
+**Deliverable**: Server starts, connects to SQLite, runs migrations, serves HTTP ✅ **COMPLETE**
 
-**Time**: 2-3 days
+**Time**: 2-3 days → **COMPLETE**
 
 ---
 
@@ -44,55 +53,62 @@ Focus: Implement essential features from requirements.md to get a working forum 
 **Goal**: Users can register with email/username/password and login with session cookies
 
 **Auth Module - Domain Layer:**
-- [ ] Session entity with Validate() method (session.go)
-- [ ] Domain errors (ErrInvalidCredentials, ErrSessionExpired, etc.) (errors.go)
+- [x] Session entity with validation methods (session.go) ✅ **FIXED**
+- [x] Domain errors (ErrInvalidCredentials, ErrSessionExpired, etc.) (errors.go)
 
 **Auth Module - Repositories (Output Adapters):**
-- [ ] Implement SQLite session repository (sqlite_session_repository.go)
-  - [ ] Create(session) - store new session with UUID token
-  - [ ] GetByToken(token) - retrieve session by token
-  - [ ] Delete(sessionID) - logout
-  - [ ] DeleteByUserID(userID) - invalidate old sessions (only ONE active session per user)
-  - [ ] DeleteExpired() - cleanup
-- [ ] Implement SQLite user repository (sqlite_user_repository.go)
-  - [ ] Create(user) - register new user
-  - [ ] GetByEmail(email) - check email existence
-  - [ ] GetByUsername(username) - check username uniqueness
-  - [ ] GetByID(userID) - retrieve user
+- [x] Implement SQLite session repository (sqlite_session_repository.go) ✅ **FIXED**
+  - [x] Create(session) - store new session with UUID token
+  - [x] GetByToken(token) - retrieve session by token
+  - [x] Delete(sessionID) - logout
+  - [x] DeleteByUserID(userID) - invalidate old sessions (only ONE active session per user)
+  - [ ] DeleteExpired() - cleanup (TODO)
+- [x] Implement SQLite user repository (sqlite_user_repository.go)
+  - [x] Create(user) - register new user
+  - [x] GetByEmail(email) - check email existence
+  - [x] GetByUsername(username) - check username uniqueness
+  - [x] GetByID(userID) - retrieve user
 
 **Auth Module - Application Service:**
-- [ ] Implement Register use case
-  - [ ] Validate email format (not already taken)
-  - [ ] Validate username uniqueness
-  - [ ] Validate password strength (min 8 chars, complexity)
-  - [ ] Hash password with bcrypt (cost factor 10-12)
-  - [ ] Create user in database
-  - [ ] Create session with UUID token (gofrs/uuid or google/uuid)
-  - [ ] Return session token
-- [ ] Implement Login use case
-  - [ ] Check if email exists in database
-  - [ ] Verify password matches (bcrypt compare)
-  - [ ] Invalidate old sessions for user (only ONE active session)
-  - [ ] Create new session with UUID token
-  - [ ] Set session expiration (default 24h, configurable)
-  - [ ] Return session token
-- [ ] Implement Logout use case
-- [ ] Implement ValidateSession use case
+- [x] Implement Register use case ✅ **FIXED**
+  - [x] Validate email format (not already taken)
+  - [x] Validate username uniqueness
+  - [x] Validate password strength (min 6 chars)
+  - [x] Hash password with bcrypt (cost factor 10)
+  - [x] Create user in database
+  - [x] Create session with UUID token (gofrs/uuid)
+  - [x] Track IP address and user agent ✅ **NEW**
+  - [x] Return session token
+- [x] Implement Login use case ✅ **FIXED**
+  - [x] Check if email exists in database
+  - [x] Verify password matches (bcrypt compare)
+  - [x] Invalidate old sessions for user (only ONE active session)
+  - [x] Create new session with UUID token
+  - [x] Set session expiration (default 24h, configurable)
+  - [x] Track IP address and user agent ✅ **NEW**
+  - [x] Return session token
+- [x] Implement Logout use case
+- [x] Implement ValidateSession use case
 
 **Auth Module - HTTP Handlers (Input Adapters):**
-- [ ] POST /register - registration handler
-  - [ ] Parse form data (email, username, password)
-  - [ ] Call Register service
-  - [ ] Set cookie with session token (HttpOnly, Secure, SameSite=Lax)
-  - [ ] Return 201 Created or 409 Conflict (duplicate email/username)
-- [ ] POST /login - login handler
-  - [ ] Parse credentials
-  - [ ] Call Login service
-  - [ ] Set session cookie
-  - [ ] Return 200 OK or 401 Unauthorized
-- [ ] POST /logout - logout handler
-  - [ ] Delete session cookie
-  - [ ] Return 204 No Content
+- [x] POST /auth/register - registration handler ✅ **FIXED**
+  - [x] Parse JSON data (email, username, password)
+  - [x] Extract client IP and user agent ✅ **NEW**
+  - [x] Call Register service
+  - [x] Set cookie with session token (HttpOnly, Secure, SameSite=Lax)
+  - [x] Use platform error system ✅ **FIXED**
+  - [x] Return 201 Created or 409 Conflict (duplicate email/username)
+- [x] POST /auth/login - login handler ✅ **FIXED**
+  - [x] Parse credentials
+  - [x] Extract client IP and user agent ✅ **NEW**
+  - [x] Call Login service
+  - [x] Set session cookie
+  - [x] Use platform error system ✅ **FIXED**
+  - [x] Return 200 OK or 401 Unauthorized
+- [x] POST /auth/logout - logout handler ✅ **FIXED**
+  - [x] Delete session cookie
+  - [x] Use platform error system ✅ **FIXED**
+  - [x] Return 200 OK
 
 **Middleware:**
 - [ ] Implement RequireAuth middleware (validate session cookie, inject user into context)

@@ -107,13 +107,13 @@ func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers) *htt
 	))
 
 	// Register module routes
-	handlers.Auth.RegisterRoutes(server.Router())
-	handlers.User.RegisterRoutes(server.Router())
-	handlers.Post.RegisterRoutes(server.Router())
-	handlers.Comment.RegisterRoutes(server.Router())
-	handlers.Reaction.RegisterRoutes(server.Router())
-	handlers.Moderation.RegisterRoutes(server.Router())
-	handlers.Notification.RegisterRoutes(server.Router())
+	handlers.Auth.RegisterRoutes(server)
+	handlers.User.RegisterRoutes(server)
+	handlers.Post.RegisterRoutes(server)
+	handlers.Comment.RegisterRoutes(server)
+	handlers.Reaction.RegisterRoutes(server)
+	handlers.Moderation.RegisterRoutes(server)
+	handlers.Notification.RegisterRoutes(server)
 
 	// Serve static files
 	lgr.Info("Registering static file handler")

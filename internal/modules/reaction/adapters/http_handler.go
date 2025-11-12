@@ -29,12 +29,28 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 
 // RegisterRoutes registers all reaction routes.
 // TODO: Implement route registration.
-func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
+func (h *HTTPHandler) RegisterRoutes(server interface{}) {
+	// Type assert to get the router - supports both *httpserver.Server and *http.ServeMux
+	var router *http.ServeMux
+
+	type serverWithRouter interface {
+		Router() *http.ServeMux
+	}
+
+	if s, ok := server.(serverWithRouter); ok {
+		router = s.Router()
+	} else if r, ok := server.(*http.ServeMux); ok {
+		router = r
+	} else {
+		panic("RegisterRoutes requires *httpserver.Server or *http.ServeMux")
+	}
+
 	// Implementation placeholder
 	// POST /reactions - Add or update reaction
 	// DELETE /reactions - Remove reaction
 	// GET /reactions/{targetType}/{targetId} - Get reactions for target
 	// GET /reactions/{targetType}/{targetId}/count - Count reactions
+	_ = router // Placeholder until routes are implemented
 }
 
 // AddReaction handles reaction creation/update requests.

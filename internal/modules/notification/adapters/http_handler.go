@@ -30,10 +30,26 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 
 // RegisterRoutes registers all notification routes.
 // TODO: Implement route registration.
-func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
+func (h *HTTPHandler) RegisterRoutes(server interface{}) {
+	// Type assert to get the router - supports both *httpserver.Server and *http.ServeMux
+	var router *http.ServeMux
+
+	type serverWithRouter interface {
+		Router() *http.ServeMux
+	}
+
+	if s, ok := server.(serverWithRouter); ok {
+		router = s.Router()
+	} else if r, ok := server.(*http.ServeMux); ok {
+		router = r
+	} else {
+		panic("RegisterRoutes requires *httpserver.Server or *http.ServeMux")
+	}
+
 	// Implementation placeholder
 	// GET /notifications - Get user's notifications
 	// PUT /notifications/{id}/read - Mark notification as read
+	_ = router // Placeholder until routes are implemented
 }
 
 // GetNotifications handles retrieving user notifications.

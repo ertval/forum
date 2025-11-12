@@ -6,7 +6,7 @@ import "time"
 // Post represents a forum post.
 type Post struct {
 	ID             string    // Unique post identifier (UUID)
-	UserID         string    // ID of the user who created the post (UUID)
+	UserID         int       // ID of the user who created the post
 	AuthorUsername string    // Username of the post author (for display)
 	Title          string    // Post title
 	Content        string    // Post content (body text)

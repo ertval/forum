@@ -30,11 +30,27 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 
 // RegisterRoutes registers all moderation routes.
 // TODO: Implement route registration.
-func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
+func (h *HTTPHandler) RegisterRoutes(server interface{}) {
+	// Type assert to get the router - supports both *httpserver.Server and *http.ServeMux
+	var router *http.ServeMux
+
+	type serverWithRouter interface {
+		Router() *http.ServeMux
+	}
+
+	if s, ok := server.(serverWithRouter); ok {
+		router = s.Router()
+	} else if r, ok := server.(*http.ServeMux); ok {
+		router = r
+	} else {
+		panic("RegisterRoutes requires *httpserver.Server or *http.ServeMux")
+	}
+
 	// Implementation placeholder
 	// POST /reports - Create report
 	// GET /reports - List reports (filtered by status)
 	// PUT /reports/{id} - Review report
+	_ = router // Placeholder until routes are implemented
 }
 
 // CreateReport handles report creation requests.

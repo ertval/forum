@@ -7,11 +7,12 @@ import (
 	"testing"
 	"time"
 
+	authAdapters "forum/internal/modules/auth/adapters"
 	"forum/internal/modules/auth/application"
 	authDomain "forum/internal/modules/auth/domain"
-	authAdapters "forum/internal/modules/auth/adapters"
 	userAdapters "forum/internal/modules/user/adapters"
 	"forum/internal/platform/config"
+
 	_ "github.com/mattn/go-sqlite3" // Import SQLite driver
 )
 
@@ -79,8 +80,10 @@ func TestAuthIntegration(t *testing.T) {
 		email := fmt.Sprintf("testuser%d@example.com", time.Now().UnixNano()%1000000)
 		username := "testuser"
 		password := "password123"
+		ipAddress := "192.168.1.1"
+		userAgent := "test-agent"
 
-		userID, session, err := authService.Register(context.Background(), email, username, password)
+		userID, session, err := authService.Register(context.Background(), email, username, password, ipAddress, userAgent)
 		if err != nil {
 			t.Fatalf("Expected no error during registration, got: %v", err)
 		}
@@ -93,9 +96,15 @@ func TestAuthIntegration(t *testing.T) {
 		if session.Token == "" {
 			t.Fatal("Expected session token to not be empty")
 		}
+		if session.IPAddress != ipAddress {
+			t.Fatalf("Expected session IP address to be %s, got: %s", ipAddress, session.IPAddress)
+		}
+		if session.UserAgent != userAgent {
+			t.Fatalf("Expected session user agent to be %s, got: %s", userAgent, session.UserAgent)
+		}
 
 		// Test login with correct credentials
-		loginSession, err := authService.Login(context.Background(), email, password)
+		loginSession, err := authService.Login(context.Background(), email, password, ipAddress, userAgent)
 		if err != nil {
 			t.Fatalf("Expected no error during login, got: %v", err)
 		}
@@ -110,7 +119,7 @@ func TestAuthIntegration(t *testing.T) {
 		}
 
 		// Test login with incorrect password
-		_, err = authService.Login(context.Background(), email, "wrongpassword")
+		_, err = authService.Login(context.Background(), email, "wrongpassword", ipAddress, userAgent)
 		if err == nil {
 			t.Fatal("Expected error when logging in with wrong password")
 		}
@@ -148,15 +157,17 @@ func TestAuthIntegration(t *testing.T) {
 		email := fmt.Sprintf("dupetest%d@example.com", time.Now().UnixNano()%1000000)
 		username := "dupuser"
 		password := "password123"
+		ipAddress := "192.168.1.1"
+		userAgent := "test-agent"
 
 		// First registration should succeed
-		_, _, err := authService.Register(context.Background(), email, username, password)
+		_, _, err := authService.Register(context.Background(), email, username, password, ipAddress, userAgent)
 		if err != nil {
 			t.Fatalf("Expected no error for first registration, got: %v", err)
 		}
 
 		// Second registration with same email should fail
-		_, _, err = authService.Register(context.Background(), email, username+"2", password)
+		_, _, err = authService.Register(context.Background(), email, username+"2", password, ipAddress, userAgent)
 		if err == nil {
 			t.Fatal("Expected error for duplicate email registration")
 		}
@@ -166,7 +177,7 @@ func TestAuthIntegration(t *testing.T) {
 
 		// Test duplicate username
 		email2 := fmt.Sprintf("dupetest2%d@example.com", time.Now().UnixNano()%1000000)
-		_, _, err = authService.Register(context.Background(), email2, username, password)
+		_, _, err = authService.Register(context.Background(), email2, username, password, ipAddress, userAgent)
 		if err == nil {
 			t.Fatal("Expected error for duplicate username registration")
 		}
@@ -179,9 +190,11 @@ func TestAuthIntegration(t *testing.T) {
 		email := fmt.Sprintf("sessionuser%d@example.com", time.Now().UnixNano()%1000000)
 		username := "sessionuser"
 		password := "password123"
+		ipAddress := "192.168.1.1"
+		userAgent := "test-agent"
 
 		// Register user
-		userID, session, err := authService.Register(context.Background(), email, username, password)
+		userID, session, err := authService.Register(context.Background(), email, username, password, ipAddress, userAgent)
 		if err != nil {
 			t.Fatalf("Expected no error during registration, got: %v", err)
 		}

@@ -64,7 +64,7 @@ func (s *CategoryService) Delete(ctx context.Context, categoryID string) error {
 
 // CreatePost creates a new post.
 // TODO: Implement post creation with image upload.
-func (s *Service) CreatePost(ctx context.Context, userID string, title, content string, categories []string, image []byte) (*domain.Post, error) {
+func (s *Service) CreatePost(ctx context.Context, userID int, title, content string, categories []string, image []byte) (*domain.Post, error) {
 	// Implementation placeholder
 	// 1. Validate title, content, and categories
 	// 2. Verify categories exist in database
