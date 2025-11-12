@@ -37,13 +37,13 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
 	router.HandleFunc("POST /auth/register", h.RegisterAPI)
 	router.HandleFunc("POST /auth/login", h.LoginAPI)
-	router.HandleFunc("POST /auth/logout", h.Logout)
+	router.HandleFunc("POST /auth/logout", h.LogoutAPI)
 	router.HandleFunc("GET /auth/session", h.GetSession)
 
 	// Frontend routes for auth pages
 	router.HandleFunc("GET /login", h.LoginPage)
 	router.HandleFunc("GET /register", h.RegisterPage)
-	router.HandleFunc("GET /logout", h.FrontendLogout)
+	router.HandleFunc("GET /logout", h.LogoutPage)
 }
 
 // RegisterAPI handles user registration API requests.
@@ -135,8 +135,8 @@ func (h *HTTPHandler) LoginAPI(w http.ResponseWriter, r *http.Request) {
 	h.writeJSON(w, http.StatusOK, resp)
 }
 
-// Logout handles user logout requests.
-func (h *HTTPHandler) Logout(w http.ResponseWriter, r *http.Request) {
+// LogoutAPI handles user logout requests.
+func (h *HTTPHandler) LogoutAPI(w http.ResponseWriter, r *http.Request) {
 	// Get session token from cookie
 	cookie, err := r.Cookie("session_token")
 	if err != nil {
@@ -218,8 +218,8 @@ func (h *HTTPHandler) RegisterPage(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// FrontendLogout handles the frontend logout by invalidating the session and redirecting.
-func (h *HTTPHandler) FrontendLogout(w http.ResponseWriter, r *http.Request) {
+// LogoutPage handles the frontend logout by invalidating the session and redirecting.
+func (h *HTTPHandler) LogoutPage(w http.ResponseWriter, r *http.Request) {
 	// Get session token from cookie
 	cookie, err := r.Cookie("session_token")
 	if err == nil && cookie.Value != "" {
