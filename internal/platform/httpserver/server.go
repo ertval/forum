@@ -26,30 +26,11 @@ type Server struct {
 func New(cfg *config.Config) *Server {
 	router := http.NewServeMux()
 
-	httpServer := &http.Server{
-		Addr:         fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port),
-		Handler:      router,
-		ReadTimeout:  cfg.Server.ReadTimeout,
-		WriteTimeout: cfg.Server.WriteTimeout,
-		IdleTimeout:  cfg.Server.IdleTimeout,
-	}
-
-	var tlsServer *http.Server
-	if cfg.Security.TLSCertFile != "" && cfg.Security.TLSKeyFile != "" {
-		tlsServer = &http.Server{
-			Addr:         fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.TLSPort),
-			Handler:      router,
-			ReadTimeout:  cfg.Server.ReadTimeout,
-			WriteTimeout: cfg.Server.WriteTimeout,
-			IdleTimeout:  cfg.Server.IdleTimeout,
-		}
-	}
-
 	return &Server{
-		httpServer: httpServer,
-		tlsServer:  tlsServer,
+		httpServer: nil, // Will be created in Start() after middleware is registered
+		tlsServer:  nil, // Will be created in Start() if TLS is configured
 		router:     router,
-		handler:    router,
+		handler:    router, // Will be wrapped with middleware chain
 		middleware: []Middleware{},
 		config:     cfg,
 	}
@@ -72,12 +53,35 @@ func (s *Server) RegisterHandler(method, path string, handler http.HandlerFunc) 
 // RegisterMiddleware registers global middleware.
 // Middleware is executed in the order it is registered.
 func (s *Server) RegisterMiddleware(middleware Middleware) {
-	// Implementation placeholder
+	s.middleware = append(s.middleware, middleware)
 }
 
 // Start starts the HTTP and HTTPS servers.
 // Returns an error if the server fails to start.
 func (s *Server) Start() error {
+	// Apply middleware chain to router
+	s.handler = s.applyMiddleware(s.router)
+
+	// Create HTTP server with middleware-wrapped handler
+	s.httpServer = &http.Server{
+		Addr:         fmt.Sprintf("%s:%d", s.config.Server.Host, s.config.Server.Port),
+		Handler:      s.handler,
+		ReadTimeout:  s.config.Server.ReadTimeout,
+		WriteTimeout: s.config.Server.WriteTimeout,
+		IdleTimeout:  s.config.Server.IdleTimeout,
+	}
+
+	// Create HTTPS server if TLS is configured
+	if s.config.Security.TLSCertFile != "" && s.config.Security.TLSKeyFile != "" {
+		s.tlsServer = &http.Server{
+			Addr:         fmt.Sprintf("%s:%d", s.config.Server.Host, s.config.Server.TLSPort),
+			Handler:      s.handler,
+			ReadTimeout:  s.config.Server.ReadTimeout,
+			WriteTimeout: s.config.Server.WriteTimeout,
+			IdleTimeout:  s.config.Server.IdleTimeout,
+		}
+	}
+
 	errChan := make(chan error, 2)
 
 	// Start HTTP server
@@ -103,6 +107,15 @@ func (s *Server) Start() error {
 	case <-time.After(100 * time.Millisecond):
 		return nil
 	}
+}
+
+// applyMiddleware applies all registered middleware to a handler in order.
+func (s *Server) applyMiddleware(handler http.Handler) http.Handler {
+	// Apply middleware in reverse order so they execute in registration order
+	for i := len(s.middleware) - 1; i >= 0; i-- {
+		handler = s.middleware[i](handler)
+	}
+	return handler
 }
 
 // Shutdown gracefully shuts down the server.

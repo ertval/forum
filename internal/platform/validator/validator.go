@@ -3,6 +3,7 @@
 package validator
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 )
@@ -46,19 +47,18 @@ func (v *Validator) Required(field, value string) {
 // MinLength checks if a string has minimum length.
 func (v *Validator) MinLength(field, value string, min int) {
 	if len(value) < min {
-		v.AddError(field, "Must be at least "+string(rune(min))+" characters")
+		v.AddError(field, fmt.Sprintf("Must be at least %d characters", min))
 	}
 }
 
 // MaxLength checks if a string has maximum length.
 func (v *Validator) MaxLength(field, value string, max int) {
 	if len(value) > max {
-		v.AddError(field, "Must be at most "+string(rune(max))+" characters")
+		v.AddError(field, fmt.Sprintf("Must be at most %d characters", max))
 	}
 }
 
 // Email validates an email address format.
-// TODO: Implement proper email validation.
 func (v *Validator) Email(field, value string) {
 	emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
 	if !emailRegex.MatchString(value) {
@@ -81,10 +81,9 @@ func (v *Validator) Username(field, value string) {
 }
 
 // Password validates password strength.
-// TODO: Implement password strength requirements.
 func (v *Validator) Password(field, value string, minLength int) {
 	if len(value) < minLength {
-		v.AddError(field, "Password must be at least "+string(rune(minLength))+" characters")
+		v.AddError(field, fmt.Sprintf("Password must be at least %d characters", minLength))
 	}
 	// Additional password requirements can be added here
 	// e.g., must contain uppercase, lowercase, numbers, special characters
@@ -108,17 +107,32 @@ func (v *Validator) Matches(field, value string, pattern *regexp.Regexp) {
 }
 
 // Sanitize removes potentially dangerous characters from input.
-// TODO: Implement sanitization logic.
 func Sanitize(input string) string {
-	// Implementation placeholder
-	// Remove HTML tags, scripts, etc.
-	return strings.TrimSpace(input)
+	// Remove leading/trailing whitespace
+	sanitized := strings.TrimSpace(input)
+
+	// Remove null bytes
+	sanitized = strings.ReplaceAll(sanitized, "\x00", "")
+
+	return sanitized
 }
 
 // SanitizeHTML sanitizes HTML input to prevent XSS attacks.
-// TODO: Implement HTML sanitization.
 func SanitizeHTML(input string) string {
-	// Implementation placeholder
-	// Use an HTML sanitization library or implement custom logic
-	return input
+	// Basic HTML sanitization - remove script tags and dangerous attributes
+	sanitized := input
+
+	// Remove script tags and their content
+	scriptRegex := regexp.MustCompile(`(?i)<script[^>]*>.*?</script>`)
+	sanitized = scriptRegex.ReplaceAllString(sanitized, "")
+
+	// Remove event handler attributes (onclick, onerror, etc.)
+	eventRegex := regexp.MustCompile(`(?i)\s*on\w+\s*=\s*["'][^"']*["']`)
+	sanitized = eventRegex.ReplaceAllString(sanitized, "")
+
+	// Remove javascript: URLs
+	jsURLRegex := regexp.MustCompile(`(?i)javascript:`)
+	sanitized = jsURLRegex.ReplaceAllString(sanitized, "")
+
+	return strings.TrimSpace(sanitized)
 }
