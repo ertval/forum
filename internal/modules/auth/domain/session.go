@@ -9,9 +9,9 @@ import (
 // Session represents an authenticated user session.
 // Sessions are created when a user logs in and expire after a certain duration.
 type Session struct {
-	ID        string    // Unique session identifier (UUID)
+	ID        int       // Unique session identifier (auto-increment)
 	UserID    int       // ID of the authenticated user
-	Token     string    // Session token stored in cookie
+	Token     string    // Session token stored in cookie (UUID)
 	ExpiresAt time.Time // Session expiration time
 	CreatedAt time.Time // Session creation time
 	IPAddress string    // IP address of the client
@@ -25,7 +25,7 @@ func (s *Session) IsExpired() bool {
 
 // IsValid checks if the session is valid (not expired and has required fields).
 func (s *Session) IsValid() bool {
-	return s.ID != "" && s.UserID > 0 && !s.IsExpired()
+	return s.ID > 0 && s.UserID > 0 && s.Token != "" && !s.IsExpired()
 }
 
 // Credentials represents user credentials for authentication.

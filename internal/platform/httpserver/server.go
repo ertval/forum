@@ -38,16 +38,37 @@ func New(cfg *config.Config) *Server {
 
 // RegisterHandler registers a handler for a specific path and HTTP method.
 // The handler will be wrapped with the middleware chain.
-func (s *Server) RegisterHandler(method, path string, handler http.HandlerFunc) {
-	wrappedHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+// Additional route-specific middleware can be provided.
+func (s *Server) RegisterHandler(method, path string, handler http.HandlerFunc, middleware ...Middleware) {
+	// Apply route-specific middleware to handler
+	wrappedHandler := handler
+	for i := len(middleware) - 1; i >= 0; i-- {
+		wrappedHandler = middleware[i](wrappedHandler).ServeHTTP
+	}
+
+	// Check method and route to handler
+	finalHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Check if the request method matches
 		if r.Method != method {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
 		}
-		handler(w, r)
+		wrappedHandler(w, r)
 	})
-	s.router.Handle(path, wrappedHandler)
+	s.router.Handle(path, finalHandler)
+}
+
+// RegisterHandlerFunc registers a handler function for a specific path.
+// This is a convenience method that doesn't enforce method checking.
+// Use this for handlers that need to handle multiple methods.
+func (s *Server) RegisterHandlerFunc(path string, handler http.HandlerFunc, middleware ...Middleware) {
+	// Apply route-specific middleware to handler
+	wrappedHandler := handler
+	for i := len(middleware) - 1; i >= 0; i-- {
+		wrappedHandler = middleware[i](wrappedHandler).ServeHTTP
+	}
+
+	s.router.HandleFunc(path, wrappedHandler)
 }
 
 // RegisterMiddleware registers global middleware.

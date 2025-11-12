@@ -2,6 +2,7 @@
 package httpserver
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -185,27 +186,133 @@ func RateLimit(requests int, windowSeconds int) Middleware {
 	}
 }
 
+// AuthenticationProvider defines the interface for session validation.
+// This allows the middleware to be decoupled from specific auth implementations.
+type AuthenticationProvider interface {
+	ValidateSessionToken(ctx context.Context, token string) (userID int, username, email string, role string, err error)
+}
+
 // Authentication middleware checks if the request has a valid session.
-// TODO: Implement session validation.
-func Authentication() Middleware {
+// It validates the session token from the cookie and adds user info to the request context.
+// If no valid session is found, the request continues but without user context (guest access).
+func Authentication(authProvider AuthenticationProvider) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Implementation placeholder
-			// Validate session cookie
-			// Add user info to request context
+			// Get session token from cookie
+			cookie, err := r.Cookie("session_token")
+			if err != nil || cookie.Value == "" {
+				// No session token, continue as guest
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			// Validate session token
+			userID, username, email, role, err := authProvider.ValidateSessionToken(r.Context(), cookie.Value)
+			if err != nil {
+				// Invalid or expired session, continue as guest
+				// Optionally clear the invalid cookie
+				http.SetCookie(w, &http.Cookie{
+					Name:     "session_token",
+					Value:    "",
+					Path:     "/",
+					MaxAge:   -1,
+					HttpOnly: true,
+					SameSite: http.SameSiteLaxMode,
+				})
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			// Add user info to context using views package helper
+			// Note: This requires importing views package, but for modularity
+			// we'll use a simple context key approach here
+			type contextKey string
+			const userKey contextKey = "user"
+
+			userInfo := map[string]interface{}{
+				"id":       userID,
+				"username": username,
+				"email":    email,
+				"role":     role,
+			}
+
+			ctx := context.WithValue(r.Context(), userKey, userInfo)
+			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
+// RequireAuth middleware ensures the request has a valid authenticated session.
+// If not authenticated, it returns 401 Unauthorized.
+func RequireAuth() Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Check if user is in context
+			type contextKey string
+			const userKey contextKey = "user"
+
+			user := r.Context().Value(userKey)
+			if user == nil {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusUnauthorized)
+				fmt.Fprintf(w, `{"error":"Authentication required"}`)
+				return
+			}
+
 			next.ServeHTTP(w, r)
 		})
 	}
 }
 
 // Authorization middleware checks if the user has the required permissions.
-// TODO: Implement authorization checks.
-func Authorization(requiredRole string) Middleware {
+// It checks user role from context and rejects if insufficient permissions.
+func Authorization(requiredRoles ...string) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Implementation placeholder
-			// Check user role from context
-			// Reject if insufficient permissions
+			// Get user from context
+			type contextKey string
+			const userKey contextKey = "user"
+
+			userVal := r.Context().Value(userKey)
+			if userVal == nil {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusUnauthorized)
+				fmt.Fprintf(w, `{"error":"Authentication required"}`)
+				return
+			}
+
+			userInfo, ok := userVal.(map[string]interface{})
+			if !ok {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusInternalServerError)
+				fmt.Fprintf(w, `{"error":"Invalid user context"}`)
+				return
+			}
+
+			userRole, ok := userInfo["role"].(string)
+			if !ok {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusInternalServerError)
+				fmt.Fprintf(w, `{"error":"Invalid user role"}`)
+				return
+			}
+
+			// Check if user's role is in the list of required roles
+			hasPermission := false
+			for _, role := range requiredRoles {
+				if userRole == role {
+					hasPermission = true
+					break
+				}
+			}
+
+			if !hasPermission {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusForbidden)
+				fmt.Fprintf(w, `{"error":"Insufficient permissions"}`)
+				return
+			}
+
 			next.ServeHTTP(w, r)
 		})
 	}

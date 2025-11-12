@@ -90,8 +90,37 @@ module/
 │                    # Uses ports/repository.go
 │
 └── adapters/        # Technical implementations (flat, no subdirs)
-    ├── http_handler.go       # INPUT - HTTP endpoints
+    ├── api_handler.go        # INPUT - HTTP API endpoints (JSON)
     └── sqlite_repository.go  # OUTPUT - Database access
+```
+
+### Handler Architecture: API vs Pages
+
+The application separates concerns between API endpoints (JSON) and page rendering (HTML):
+
+**API Handlers** (`adapters/api_handler.go`):
+- Handle `/api/*` endpoints
+- Return JSON responses
+- Focus on backend logic
+- Used by frontend JavaScript/mobile apps
+
+**Page Handlers** (`internal/views/`):
+- Handle page routes (`/`, `/login`, `/register`)
+- Return HTML templates
+- Centralized in `internal/views/` package
+- Shared across modules for consistent frontend
+
+**Example structure:**
+```
+internal/
+├── modules/
+│   └── auth/
+│       └── adapters/
+│           └── api_handler.go      # /api/auth/* endpoints
+└── views/
+    ├── auth_pages.go               # /login, /register pages
+    ├── post_pages.go               # /, /posts/* pages
+    └── context.go                  # Context helpers
 ```
 
 ### Port/Adapter Markers
@@ -101,7 +130,7 @@ Every file in `ports/` and `adapters/` has a header comment:
 ```go
 // INPUT PORT - Service Interface
 // OUTPUT PORT - Repository Interface
-// INPUT ADAPTER - HTTP Handler
+// INPUT ADAPTER - API Handler
 // OUTPUT ADAPTER - SQLite Repository
 ```
 
@@ -310,10 +339,33 @@ Standard library `http.ServeMux` wrapped for convenience.
 
 ### Middleware Chain (Global)
 
-1. **Recovery** - Panic handling
-2. **Logger** - Request/response logging
+Applied to ALL routes in order:
+
+1. **Recovery** - Panic handling, prevents crashes
+2. **Logger** - Request/response logging with timing
 3. **CORS** - Cross-origin headers
-4. **RateLimit** - Request throttling
+4. **RateLimit** - Request throttling per IP
+5. **Authentication** - Session validation, adds user to context
+
+### Route-Specific Middleware
+
+Apply middleware to individual routes for fine-grained control:
+
+```go
+server.RegisterHandler(
+    http.MethodPost,
+    "/api/posts",
+    handler.CreatePost,
+    httpserver.RequireAuth(),  // Must be logged in
+    httpserver.Authorization("user", "moderator", "admin"),  // Role check
+)
+```
+
+**Available route middleware:**
+- `RequireAuth()` - Requires valid session, returns 401 if not
+- `Authorization("role1", "role2")` - Requires specific roles, returns 403 if not
+
+See `docs/MIDDLEWARE_GUIDE.md` for comprehensive middleware documentation.
 
 ### HTTP Status Code Conventions
 

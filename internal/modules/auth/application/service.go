@@ -108,7 +108,6 @@ func (s *Service) Register(ctx context.Context, email, username, password, ipAdd
 	}
 
 	session = &domain.Session{
-		ID:        sessionToken, // Use the token as the ID for simplicity
 		UserID:    user.ID,
 		Token:     sessionToken,
 		ExpiresAt: time.Now().Add(s.sessionDuration),
@@ -160,7 +159,6 @@ func (s *Service) Login(ctx context.Context, email, password, ipAddress, userAge
 	}
 
 	session := &domain.Session{
-		ID:        sessionToken, // Use the token as the ID for simplicity
 		UserID:    user.ID,
 		Token:     sessionToken,
 		ExpiresAt: time.Now().Add(s.sessionDuration),

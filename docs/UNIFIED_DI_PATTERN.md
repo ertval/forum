@@ -39,12 +39,37 @@ func (sc *ServiceContainer) User() userPorts.UserService { return sc.user }
 // ... etc for all services
 ```
 
-### Unified Constructor Signature
+### Handler Separation: API vs Pages
 
-**ALL handlers now have identical constructors**:
+The application now separates API handlers (JSON) from page handlers (HTML):
 
+**API Handlers** (`module/adapters/api_handler.go`):
 ```go
-func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HTTPHandler
+func NewAPIHandler(services ServiceContainer) *APIHandler
+```
+- Handle `/api/*` endpoints
+- Return JSON responses
+- No template dependency
+
+**Page Handlers** (`internal/views/`):
+```go
+func NewAuthPages(authService authPorts.AuthService, templates *template.Template) *AuthPages
+```
+- Handle page routes (`/`, `/login`, `/register`)
+- Return HTML templates
+- Centralized in views package
+
+### Unified Constructor Signatures
+
+**API handlers** (two parameters):
+```go
+func NewAPIHandler(services ServiceContainer) *APIHandler
+```
+
+**Page handlers** (specific dependencies + templates):
+```go
+func NewAuthPages(authService authPorts.AuthService, templates *template.Template) *AuthPages
+func NewPostPages(postService, categoryService, authService, userService, templates) *PostPages
 ```
 
 ### Handler-Specific Interfaces
@@ -52,17 +77,15 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 Each handler defines its own minimal `ServiceContainer` interface:
 
 ```go
-// In auth/adapters/http_handler.go
+// In auth/adapters/api_handler.go
 type ServiceContainer interface {
     Auth() authPorts.AuthService
 }
 
-// In post/adapters/http_handler.go
+// In post/adapters/api_handler.go
 type ServiceContainer interface {
     Post() postPorts.PostService
     Category() postPorts.CategoryService
-    Auth() authPorts.AuthService
-    User() userPorts.UserService
 }
 ```
 
@@ -70,6 +93,7 @@ This approach provides:
 1. **Explicit dependencies**: Each handler declares what it needs
 2. **Type safety**: Compiler verifies dependencies are available
 3. **Interface satisfaction**: wire.ServiceContainer satisfies all handler interfaces
+4. **Separation of concerns**: API logic separate from page rendering
 
 ## Implementation Details
 
@@ -107,24 +131,62 @@ func initHandlers(services *ServiceContainer) *Handlers {
         panic(err)
     }
 
-    // All handlers use same pattern - directly pass ServiceContainer!
     return &Handlers{
-        Auth:         authAdapters.NewHTTPHandler(services, templates),
-        User:         userAdapters.NewHTTPHandler(services, templates),
-        Post:         postAdapters.NewHTTPHandler(services, templates),
+        // API Handlers (JSON responses)
+        AuthAPI:     authAdapters.NewAPIHandler(services),
+        PostAPI:     postAdapters.NewAPIHandler(services),
+        
+        // Page Handlers (HTML responses)
+        AuthPages:   views.NewAuthPages(services.Auth(), templates),
+        PostPages:   views.NewPostPages(
+            services.Post(),
+            services.Category(),
+            services.Auth(),
+            services.User(),
+            templates,
+        ),
+        
+        // Legacy handlers (to be migrated)
         Comment:      commentAdapters.NewHTTPHandler(services, templates),
         Reaction:     reactionAdapters.NewHTTPHandler(services, templates),
         Moderation:   moderationAdapters.NewHTTPHandler(services, templates),
         Notification: notificationAdapters.NewHTTPHandler(services, templates),
+        User:         userAdapters.NewHTTPHandler(services, templates),
     }
 }
 ```
 
-### 3. Handler Implementation Example
+### 3. Handler Implementation Examples
+
+#### API Handler Example
 
 ```go
-// In internal/modules/post/adapters/http_handler.go
-type HTTPHandler struct {
+// In internal/modules/post/adapters/api_handler.go
+type APIHandler struct {
+    postService     postPorts.PostService
+    categoryService postPorts.CategoryService
+}
+
+// Local interface declaring dependencies
+type ServiceContainer interface {
+    Post() postPorts.PostService
+    Category() postPorts.CategoryService
+}
+
+// Unified constructor signature
+func NewAPIHandler(services ServiceContainer) *APIHandler {
+    return &APIHandler{
+        postService:     services.Post(),
+        categoryService: services.Category(),
+    }
+}
+```
+
+#### Page Handler Example
+
+```go
+// In internal/views/post_pages.go
+type PostPages struct {
     postService     postPorts.PostService
     categoryService postPorts.CategoryService
     authService     authPorts.AuthService
@@ -132,21 +194,19 @@ type HTTPHandler struct {
     templates       *template.Template
 }
 
-// Local interface declaring dependencies
-type ServiceContainer interface {
-    Post() postPorts.PostService
-    Category() postPorts.CategoryService
-    Auth() authPorts.AuthService
-    User() userPorts.UserService
-}
-
-// Unified constructor signature
-func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HTTPHandler {
-    return &HTTPHandler{
-        postService:     services.Post(),
-        categoryService: services.Category(),
-        authService:     services.Auth(),
-        userService:     services.User(),
+// Direct service dependencies (no interface needed)
+func NewPostPages(
+    postService postPorts.PostService,
+    categoryService postPorts.CategoryService,
+    authService authPorts.AuthService,
+    userService userPorts.UserService,
+    templates *template.Template,
+) *PostPages {
+    return &PostPages{
+        postService:     postService,
+        categoryService: categoryService,
+        authService:     authService,
+        userService:     userService,
         templates:       templates,
     }
 }
@@ -188,6 +248,8 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 
 When creating a new module handler:
 
+### For API Handlers
+
 1. **Define local ServiceContainer interface** with needed services:
    ```go
    type ServiceContainer interface {
@@ -198,15 +260,41 @@ When creating a new module handler:
 
 2. **Implement unified constructor**:
    ```go
-   func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HTTPHandler {
-       return &HTTPHandler{
+   func NewAPIHandler(services ServiceContainer) *APIHandler {
+       return &APIHandler{
            newService: services.NewService(),
-           templates:  templates,
        }
    }
    ```
 
-3. **Update wire/services.go**:
+3. **Update wire/handlers.go**:
+   ```go
+   NewModuleAPI: newmoduleAdapters.NewAPIHandler(services),
+   ```
+
+### For Page Handlers
+
+1. **Create handler in `internal/views/`**:
+   ```go
+   func NewModulePages(
+       service ports.Service,
+       templates *template.Template,
+   ) *ModulePages {
+       return &ModulePages{
+           service:   service,
+           templates: templates,
+       }
+   }
+   ```
+
+2. **Update wire/handlers.go**:
+   ```go
+   NewModulePages: views.NewModulePages(services.NewModule(), templates),
+   ```
+
+### Update ServiceContainer (Always)
+
+**Update wire/services.go**:
    - Add service to `ServiceContainer` struct (lowercase field)
    - Add accessor method
    - Update `initServices()` to instantiate new service
@@ -230,11 +318,6 @@ When creating a new module handler:
            newmodule: newmoduleApp.NewService(repos.NewModule),
        }
    }
-   ```
-
-4. **Update wire/handlers.go**:
-   ```go
-   NewModule: newmoduleAdapters.NewHTTPHandler(services, templates),
    ```
 
 Done! The pattern is consistent and predictable.
@@ -263,16 +346,37 @@ func TestHandler(t *testing.T) {
 
 ## Migration Notes
 
-All handlers have been updated to use this pattern:
-- ✅ `auth/adapters/http_handler.go`
-- ✅ `user/adapters/http_handler.go`
-- ✅ `post/adapters/http_handler.go`
-- ✅ `comment/adapters/http_handler.go`
-- ✅ `reaction/adapters/http_handler.go`
-- ✅ `moderation/adapters/http_handler.go`
-- ✅ `notification/adapters/http_handler.go`
+All modules now follow the separated architecture:
 
-All existing functionality preserved, only constructor signatures changed.
+### Fully Migrated (API + Pages Separated)
+- ✅ `auth/adapters/api_handler.go` + `views/auth_pages.go`
+- ✅ `post/adapters/api_handler.go` + `views/post_pages.go`
+
+### Legacy (To Be Migrated)
+- ⏳ `comment/adapters/http_handler.go`
+- ⏳ `reaction/adapters/http_handler.go`
+- ⏳ `moderation/adapters/http_handler.go`
+- ⏳ `notification/adapters/http_handler.go`
+- ⏳ `user/adapters/http_handler.go`
+
+All existing functionality preserved. Legacy handlers still work with old pattern.
+
+## New Architecture Benefits
+
+### Clear Separation
+- `/api/*` routes → API handlers (JSON)
+- Page routes → Views package (HTML)
+- No mixing of concerns
+
+### Centralized Frontend
+- All page handlers in `internal/views/`
+- Shared templates and helpers
+- Consistent frontend experience
+
+### Better Testability
+- API handlers: Test JSON responses
+- Page handlers: Test HTML rendering
+- Independent testing strategies
 
 ## References
 

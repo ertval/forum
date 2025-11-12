@@ -1,3 +1,4 @@
+// INPUT ADAPTERS - HTTP Handler Initialization
 package wire
 
 // Package wire handles dependency injection and application wiring.
@@ -5,6 +6,7 @@ package wire
 
 import (
 	"fmt"
+	authAdapters "forum/internal/modules/auth/adapters"
 	"forum/internal/platform/config"
 	"forum/internal/platform/database"
 	"forum/internal/platform/httpserver"
@@ -60,7 +62,7 @@ func InitializeApp(cfg *config.Config, lgr *logger.Logger) (*App, error) {
 	handlers := initHandlers(services)
 
 	// 5. Initialize HTTP Server
-	server := initServer(cfg, lgr, handlers)
+	server := initServer(cfg, lgr, handlers, services)
 
 	lgr.Info("Application initialization complete")
 
@@ -91,13 +93,16 @@ func initDatabase(cfg *config.Config, lgr *logger.Logger) (*database.Connection,
 }
 
 // initServer creates and configures the HTTP server with all routes and middleware.
-func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers) *httpserver.Server {
+func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers, services *ServiceContainer) *httpserver.Server {
 	lgr.Info("Initializing HTTP server")
 
 	// Create server with config as single source of truth
 	server := httpserver.New(cfg)
 
-	// Register global middleware
+	// Create authentication provider for middleware
+	authProvider := authAdapters.NewAuthProvider(services.Auth(), services.User())
+
+	// Register global middleware (applied to ALL routes)
 	server.RegisterMiddleware(httpserver.Recovery())
 	server.RegisterMiddleware(httpserver.Logger())
 	server.RegisterMiddleware(httpserver.CORS([]string{"*"}))
@@ -105,11 +110,18 @@ func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers) *htt
 		cfg.Security.RateLimitRequests,
 		int(cfg.Security.RateLimitWindow.Seconds()),
 	))
+	server.RegisterMiddleware(httpserver.Authentication(authProvider))
 
-	// Register module routes
-	handlers.Auth.RegisterRoutes(server)
+	// Register API routes (JSON responses)
+	handlers.AuthAPI.RegisterRoutes(server.Router())
+	handlers.PostAPI.RegisterRoutes(server.Router())
+
+	// Register page routes (HTML responses)
+	handlers.AuthPages.RegisterRoutes(server.Router())
+	handlers.PostPages.RegisterRoutes(server.Router())
+
+	// Register legacy module routes
 	handlers.User.RegisterRoutes(server)
-	handlers.Post.RegisterRoutes(server)
 	handlers.Comment.RegisterRoutes(server)
 	handlers.Reaction.RegisterRoutes(server)
 	handlers.Moderation.RegisterRoutes(server)
