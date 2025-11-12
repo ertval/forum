@@ -109,7 +109,7 @@ func (s *Service) CreatePost(ctx context.Context, userID string, title, content 
 	for _, categoryName := range categories {
 		_, err := s.categoryRepo.GetByName(ctx, categoryName)
 		if err != nil {
-			return nil, fmt.Errorf("category '%s' not found: %w", categoryName, domain.ErrCategoryNotFound)
+			return nil, domain.ErrCategoryNotFound
 		}
 	}
 
