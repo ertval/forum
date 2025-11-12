@@ -106,6 +106,10 @@ func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers) *htt
 		int(cfg.Security.RateLimitWindow.Seconds()),
 	))
 
+	// Serve static files (register before catch-all routes)
+	lgr.Info("Registering static file handler")
+	server.Router().Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
+
 	// Register module routes
 	handlers.Auth.RegisterRoutes(server.Router())
 	handlers.User.RegisterRoutes(server.Router())
@@ -114,10 +118,6 @@ func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers) *htt
 	handlers.Reaction.RegisterRoutes(server.Router())
 	handlers.Moderation.RegisterRoutes(server.Router())
 	handlers.Notification.RegisterRoutes(server.Router())
-
-	// Serve static files
-	lgr.Info("Registering static file handler")
-	server.Router().Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
 
 	return server
 }

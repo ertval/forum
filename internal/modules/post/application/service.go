@@ -3,6 +3,11 @@ package application
 
 import (
 	"context"
+	"fmt"
+	"time"
+
+	"github.com/gofrs/uuid/v5"
+
 	"forum/internal/modules/post/domain"
 	"forum/internal/modules/post/ports"
 )
@@ -35,9 +40,22 @@ func NewCategoryService(categoryRepo ports.CategoryRepository) ports.CategorySer
 
 // Create creates a new category.
 func (s *CategoryService) Create(ctx context.Context, name, description string) (*domain.Category, error) {
+	// Generate UUID for category
+	id, err := uuid.NewV4()
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate category ID: %w", err)
+	}
+
 	category := &domain.Category{
+		ID:          id.String(),
 		Name:        name,
 		Description: description,
+		CreatedAt:   time.Now(),
+	}
+
+	// Validate category
+	if err := category.Validate(); err != nil {
+		return nil, err
 	}
 
 	if err := s.categoryRepo.Create(ctx, category); err != nil {
@@ -63,18 +81,49 @@ func (s *CategoryService) Delete(ctx context.Context, categoryID string) error {
 }
 
 // CreatePost creates a new post.
-// TODO: Implement post creation with image upload.
 func (s *Service) CreatePost(ctx context.Context, userID string, title, content string, categories []string, image []byte) (*domain.Post, error) {
-	// Implementation placeholder
-	// 1. Validate title, content, and categories
-	// 2. Verify categories exist in database
-	// 3. If image provided, validate format (JPEG/PNG/GIF) and size (< 20MB)
-	// 4. Save image to static/uploads/ with unique filename
-	// 5. Create post entity with image URL
+	// 1. Generate UUID for post
+	id, err := uuid.NewV4()
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate post ID: %w", err)
+	}
+
+	// 2. Create post entity
+	now := time.Now()
+	post := &domain.Post{
+		ID:         id.String(),
+		UserID:     userID,
+		Title:      title,
+		Content:    content,
+		Categories: categories,
+		CreatedAt:  now,
+		UpdatedAt:  now,
+	}
+
+	// 3. Validate post
+	if err := post.Validate(); err != nil {
+		return nil, err
+	}
+
+	// 4. Verify categories exist in database
+	for _, categoryName := range categories {
+		_, err := s.categoryRepo.GetByName(ctx, categoryName)
+		if err != nil {
+			return nil, fmt.Errorf("category '%s' not found: %w", categoryName, domain.ErrCategoryNotFound)
+		}
+	}
+
+	// 5. Handle image upload if provided
+	// TODO: Implement image validation and storage
+	// For now, we'll skip image handling in the initial implementation
+	// This will be added in a future iteration with proper file handling
+
 	// 6. Save to repository
-	// 7. Associate categories with post
-	// 8. Return created post
-	return nil, nil
+	if err := s.postRepo.Create(ctx, post); err != nil {
+		return nil, err
+	}
+
+	return post, nil
 }
 
 // GetPost retrieves a post by ID.
@@ -83,28 +132,41 @@ func (s *Service) GetPost(ctx context.Context, postID string) (*domain.Post, err
 }
 
 // UpdatePost updates a post.
-// TODO: Implement post update.
 func (s *Service) UpdatePost(ctx context.Context, postID string, title, content string) error {
-	// Implementation placeholder
 	// 1. Retrieve existing post
-	// 2. Validate new title and content
-	// 3. Update post entity
+	post, err := s.postRepo.GetByID(ctx, postID)
+	if err != nil {
+		return err
+	}
+
+	// 2. Update fields
+	post.Title = title
+	post.Content = content
+	post.UpdatedAt = time.Now()
+
+	// 3. Validate updated post
+	if err := post.Validate(); err != nil {
+		return err
+	}
+
 	// 4. Save to repository
-	return nil
+	return s.postRepo.Update(ctx, post)
 }
 
 // DeletePost deletes a post.
-// TODO: Implement post deletion.
 func (s *Service) DeletePost(ctx context.Context, postID string) error {
 	return s.postRepo.Delete(ctx, postID)
 }
 
 // ListPosts lists posts with optional filters.
-// TODO: Implement post filtering.
 func (s *Service) ListPosts(ctx context.Context, filter ports.PostFilter) ([]*domain.Post, error) {
-	// Implementation placeholder
-	// 1. Apply filters (by category, by user, by liked posts)
-	// 2. Apply pagination (offset, limit)
-	// 3. Return filtered posts
+	// Set default pagination if not specified
+	if filter.Limit <= 0 {
+		filter.Limit = 20 // Default limit
+	}
+	if filter.Limit > 100 {
+		filter.Limit = 100 // Max limit
+	}
+
 	return s.postRepo.List(ctx, filter)
 }

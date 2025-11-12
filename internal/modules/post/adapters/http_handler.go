@@ -3,9 +3,12 @@
 package adapters
 
 import (
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"net/http"
+	"strconv"
+	"strings"
 
 	authPorts "forum/internal/modules/auth/ports"
 	userPorts "forum/internal/modules/user/ports"
@@ -44,26 +47,18 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 
 // RegisterRoutes registers all post routes.
 func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
-	router.HandleFunc("/", h.HomePage)
-	router.HandleFunc("/posts", h.ListPosts)
-	router.HandleFunc("/posts/", h.handlePostRoutes)
-}
+	// Frontend routes
+	router.HandleFunc("GET /", h.HomePage)
 
-// handlePostRoutes handles routes with post ID parameter.
-func (h *HTTPHandler) handlePostRoutes(w http.ResponseWriter, r *http.Request) {
-	// Extract post ID from path
-	// For now, just handle basic CRUD operations
-	// TODO: Implement proper routing for /posts/{id}
-	switch r.Method {
-	case http.MethodGet:
-		h.GetPost(w, r)
-	case http.MethodPut:
-		h.UpdatePost(w, r)
-	case http.MethodDelete:
-		h.DeletePost(w, r)
-	default:
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-	}
+	// API routes
+	router.HandleFunc("POST /api/posts", h.CreatePost)
+	router.HandleFunc("GET /api/posts", h.ListPosts)
+	router.HandleFunc("GET /api/posts/{id}", h.GetPost)
+	router.HandleFunc("PUT /api/posts/{id}", h.UpdatePost)
+	router.HandleFunc("DELETE /api/posts/{id}", h.DeletePost)
+
+	// Category routes
+	router.HandleFunc("GET /api/categories", h.ListCategories)
 }
 
 // HomePage handles the homepage rendering with post list.
@@ -158,40 +153,269 @@ func (h *HTTPHandler) HomePage(w http.ResponseWriter, r *http.Request) {
 }
 
 // CreatePost handles post creation requests.
-// TODO: Implement post creation handler with image upload.
 func (h *HTTPHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
-	// Implementation placeholder
-	// 1. Parse multipart form data
-	// 2. Extract title, content, categories from form
-	// 3. Extract optional image file
-	// 4. Get userID from session
-	// 5. Call postService.CreatePost
-	// 6. Return 201 Created with post data
+	ctx := r.Context()
+
+	// Get user from session
+	userID, err := h.getUserIDFromSession(r)
+	if err != nil {
+		h.writeError(w, http.StatusUnauthorized, "Authentication required")
+		return
+	}
+
+	// Parse request
+	var req struct {
+		Title      string   `json:"title"`
+		Content    string   `json:"content"`
+		Categories []string `json:"categories"`
+	}
+
+	if err := h.parseJSON(r, &req); err != nil {
+		h.writeError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+
+	// Create post (no image support for now)
+	post, err := h.postService.CreatePost(ctx, userID, req.Title, req.Content, req.Categories, nil)
+	if err != nil {
+		// Map domain errors to HTTP status codes
+		switch err {
+		case postDomain.ErrEmptyTitle, postDomain.ErrEmptyContent, postDomain.ErrNoCategories:
+			h.writeError(w, http.StatusBadRequest, err.Error())
+		case postDomain.ErrCategoryNotFound:
+			h.writeError(w, http.StatusBadRequest, err.Error())
+		default:
+			h.writeError(w, http.StatusInternalServerError, "Failed to create post")
+		}
+		return
+	}
+
+	h.writeJSON(w, http.StatusCreated, post)
 }
 
 // GetPost handles post retrieval requests.
-// TODO: Implement post retrieval handler.
 func (h *HTTPHandler) GetPost(w http.ResponseWriter, r *http.Request) {
-	// Implementation placeholder
+	ctx := r.Context()
+
+	// Extract post ID from path
+	postID := r.PathValue("id")
+	if postID == "" {
+		h.writeError(w, http.StatusBadRequest, "Post ID is required")
+		return
+	}
+
+	// Get post
+	post, err := h.postService.GetPost(ctx, postID)
+	if err != nil {
+		if err == postDomain.ErrPostNotFound {
+			h.writeError(w, http.StatusNotFound, "Post not found")
+		} else {
+			h.writeError(w, http.StatusInternalServerError, "Failed to retrieve post")
+		}
+		return
+	}
+
+	h.writeJSON(w, http.StatusOK, post)
 }
 
 // UpdatePost handles post update requests.
-// TODO: Implement post update handler.
 func (h *HTTPHandler) UpdatePost(w http.ResponseWriter, r *http.Request) {
-	// Implementation placeholder
+	ctx := r.Context()
+
+	// Get user from session
+	userID, err := h.getUserIDFromSession(r)
+	if err != nil {
+		h.writeError(w, http.StatusUnauthorized, "Authentication required")
+		return
+	}
+
+	// Extract post ID from path
+	postID := r.PathValue("id")
+	if postID == "" {
+		h.writeError(w, http.StatusBadRequest, "Post ID is required")
+		return
+	}
+
+	// Check if user owns the post
+	post, err := h.postService.GetPost(ctx, postID)
+	if err != nil {
+		if err == postDomain.ErrPostNotFound {
+			h.writeError(w, http.StatusNotFound, "Post not found")
+		} else {
+			h.writeError(w, http.StatusInternalServerError, "Failed to retrieve post")
+		}
+		return
+	}
+
+	if post.UserID != userID {
+		h.writeError(w, http.StatusForbidden, "You can only edit your own posts")
+		return
+	}
+
+	// Parse request
+	var req struct {
+		Title   string `json:"title"`
+		Content string `json:"content"`
+	}
+
+	if err := h.parseJSON(r, &req); err != nil {
+		h.writeError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+
+	// Update post
+	err = h.postService.UpdatePost(ctx, postID, req.Title, req.Content)
+	if err != nil {
+		switch err {
+		case postDomain.ErrEmptyTitle, postDomain.ErrEmptyContent:
+			h.writeError(w, http.StatusBadRequest, err.Error())
+		case postDomain.ErrPostNotFound:
+			h.writeError(w, http.StatusNotFound, "Post not found")
+		default:
+			h.writeError(w, http.StatusInternalServerError, "Failed to update post")
+		}
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // DeletePost handles post deletion requests.
-// TODO: Implement post deletion handler.
 func (h *HTTPHandler) DeletePost(w http.ResponseWriter, r *http.Request) {
-	// Implementation placeholder
+	ctx := r.Context()
+
+	// Get user from session
+	userID, err := h.getUserIDFromSession(r)
+	if err != nil {
+		h.writeError(w, http.StatusUnauthorized, "Authentication required")
+		return
+	}
+
+	// Extract post ID from path
+	postID := r.PathValue("id")
+	if postID == "" {
+		h.writeError(w, http.StatusBadRequest, "Post ID is required")
+		return
+	}
+
+	// Check if user owns the post
+	post, err := h.postService.GetPost(ctx, postID)
+	if err != nil {
+		if err == postDomain.ErrPostNotFound {
+			h.writeError(w, http.StatusNotFound, "Post not found")
+		} else {
+			h.writeError(w, http.StatusInternalServerError, "Failed to retrieve post")
+		}
+		return
+	}
+
+	if post.UserID != userID {
+		h.writeError(w, http.StatusForbidden, "You can only delete your own posts")
+		return
+	}
+
+	// Delete post
+	err = h.postService.DeletePost(ctx, postID)
+	if err != nil {
+		if err == postDomain.ErrPostNotFound {
+			h.writeError(w, http.StatusNotFound, "Post not found")
+		} else {
+			h.writeError(w, http.StatusInternalServerError, "Failed to delete post")
+		}
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // ListPosts handles listing posts with filters.
-// TODO: Implement post listing handler with filters.
 func (h *HTTPHandler) ListPosts(w http.ResponseWriter, r *http.Request) {
-	// Implementation placeholder
-	// Parse query parameters for filters
-	// Call postService.ListPosts with filter
-	// Return posts array
+	ctx := r.Context()
+
+	// Parse filter parameters
+	filter := postPorts.PostFilter{
+		Limit: 20, // Default
+	}
+
+	// Parse query parameters
+	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
+		if limit, err := strconv.Atoi(limitStr); err == nil && limit > 0 {
+			filter.Limit = limit
+		}
+	}
+
+	if offsetStr := r.URL.Query().Get("offset"); offsetStr != "" {
+		if offset, err := strconv.Atoi(offsetStr); err == nil && offset >= 0 {
+			filter.Offset = offset
+		}
+	}
+
+	if userID := r.URL.Query().Get("user_id"); userID != "" {
+		filter.UserID = userID
+	}
+
+	if categories := r.URL.Query().Get("categories"); categories != "" {
+		filter.Categories = strings.Split(categories, ",")
+	}
+
+	if likedBy := r.URL.Query().Get("liked_by"); likedBy != "" {
+		filter.LikedByUserID = likedBy
+	}
+
+	// Get posts
+	posts, err := h.postService.ListPosts(ctx, filter)
+	if err != nil {
+		h.writeError(w, http.StatusInternalServerError, "Failed to retrieve posts")
+		return
+	}
+
+	h.writeJSON(w, http.StatusOK, posts)
+}
+
+// ListCategories handles listing all categories.
+func (h *HTTPHandler) ListCategories(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	categories, err := h.categoryService.List(ctx)
+	if err != nil {
+		h.writeError(w, http.StatusInternalServerError, "Failed to retrieve categories")
+		return
+	}
+
+	h.writeJSON(w, http.StatusOK, categories)
+}
+
+// Helper methods
+
+// getUserIDFromSession extracts user ID from session cookie.
+func (h *HTTPHandler) getUserIDFromSession(r *http.Request) (string, error) {
+	cookie, err := r.Cookie("session_token")
+	if err != nil {
+		return "", fmt.Errorf("no session cookie")
+	}
+
+	session, err := h.authService.ValidateSession(r.Context(), cookie.Value)
+	if err != nil {
+		return "", fmt.Errorf("invalid session")
+	}
+
+	// Convert int user ID to string
+	return strconv.Itoa(session.UserID), nil
+}
+
+// parseJSON parses JSON request body.
+func (h *HTTPHandler) parseJSON(r *http.Request, v interface{}) error {
+	return json.NewDecoder(r.Body).Decode(v)
+}
+
+// writeJSON writes JSON response.
+func (h *HTTPHandler) writeJSON(w http.ResponseWriter, status int, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
+}
+
+// writeError writes error response.
+func (h *HTTPHandler) writeError(w http.ResponseWriter, status int, message string) {
+	h.writeJSON(w, status, map[string]string{"error": message})
 }

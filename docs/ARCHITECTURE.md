@@ -188,7 +188,7 @@ func main() {
 
 The wire package organizes DI into focused files:
 - `app.go` - Main orchestration and app lifecycle
-- `repositories.go` - Repository initialization
+- `repos.go` - Repository initialization
 - `services.go` - Service initialization  
 - `handlers.go` - HTTP handler initialization
 

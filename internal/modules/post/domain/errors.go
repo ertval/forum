@@ -28,4 +28,13 @@ var (
 
 	// ErrNoCategories is returned when no categories are specified.
 	ErrNoCategories = errors.New("post must have at least one category")
+
+	// ErrUnauthorized is returned when a user tries to modify/delete someone else's post.
+	ErrUnauthorized = errors.New("user not authorized to perform this action")
+
+	// ErrTitleTooLong is returned when post title exceeds length limit.
+	ErrTitleTooLong = errors.New("post title too long (max 300 characters)")
+
+	// ErrContentTooLong is returned when post content exceeds length limit.
+	ErrContentTooLong = errors.New("post content too long (max 50000 characters)")
 )
