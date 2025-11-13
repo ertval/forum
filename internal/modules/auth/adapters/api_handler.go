@@ -1,53 +1,46 @@
-// INPUT ADAPTER - HTTP Handler
-// Package adapters implements the HTTP handlers for authentication endpoints.
-// This adapter translates HTTP requests into service calls.
+// INPUT ADAPTER - HTTP API Handler
+// Package adapters implements the HTTP API handlers for authentication endpoints.
+// This adapter translates HTTP API requests into service calls.
 package adapters
 
 import (
 	"encoding/json"
 	"fmt"
 	"forum/internal/modules/auth/ports"
-	"html/template"
+	"forum/internal/platform/config"
 	"net/http"
 	"time"
 )
 
-// HTTPHandler handles HTTP requests for authentication.
-// It receives HTTP requests, validates input, calls the service, and returns responses.
-type HTTPHandler struct {
+// APIHandler handles HTTP API requests for authentication.
+type APIHandler struct {
 	authService ports.AuthService
-	templates   *template.Template
+	config      *config.Config
 }
 
-// ServiceContainer defines the minimal interface needed by this handler.
-// This allows the handler to receive all services but only use what it needs.
-type ServiceContainer interface {
+// APIServiceContainer defines the minimal interface needed by the API handler.
+type APIServiceContainer interface {
 	Auth() ports.AuthService
 }
 
-// NewHTTPHandler creates a new HTTP handler for authentication with unified dependency injection.
-func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HTTPHandler {
-	return &HTTPHandler{
+// NewAPIHandler creates a new HTTP API handler for authentication.
+func NewAPIHandler(services APIServiceContainer, cfg *config.Config) *APIHandler {
+	return &APIHandler{
 		authService: services.Auth(),
-		templates:   templates,
+		config:      cfg,
 	}
 }
 
-// RegisterRoutes registers all authentication routes with the router.
-func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
-	router.HandleFunc("POST /auth/register", h.RegisterAPI)
-	router.HandleFunc("POST /auth/login", h.LoginAPI)
-	router.HandleFunc("POST /auth/logout", h.LogoutAPI)
+// RegisterRoutes registers all authentication API routes with the router.
+func (h *APIHandler) RegisterRoutes(router *http.ServeMux) {
+	router.HandleFunc("POST /auth/register", h.Register)
+	router.HandleFunc("POST /auth/login", h.Login)
+	router.HandleFunc("POST /auth/logout", h.Logout)
 	router.HandleFunc("GET /auth/session", h.GetSession)
-
-	// Frontend routes for auth pages
-	router.HandleFunc("GET /login", h.LoginPage)
-	router.HandleFunc("GET /register", h.RegisterPage)
-	router.HandleFunc("GET /logout", h.LogoutPage)
 }
 
-// RegisterAPI handles user registration API requests.
-func (h *HTTPHandler) RegisterAPI(w http.ResponseWriter, r *http.Request) {
+// Register handles user registration API requests.
+func (h *APIHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Email    string `json:"email"`
 		Username string `json:"username"`
@@ -68,12 +61,12 @@ func (h *HTTPHandler) RegisterAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Set the session cookie
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
+		Name:     h.config.Session.CookieName,
 		Value:    session.Token,
 		Path:     "/",
 		Expires:  session.ExpiresAt,
-		HttpOnly: true,
-		Secure:   false, // Set to true in production with HTTPS
+		HttpOnly: h.config.Session.HttpOnly,
+		Secure:   h.config.Session.Secure,
 		SameSite: http.SameSiteLaxMode,
 	})
 
@@ -91,8 +84,8 @@ func (h *HTTPHandler) RegisterAPI(w http.ResponseWriter, r *http.Request) {
 	h.writeJSON(w, http.StatusCreated, resp)
 }
 
-// LoginAPI handles user login API requests.
-func (h *HTTPHandler) LoginAPI(w http.ResponseWriter, r *http.Request) {
+// Login handles user login API requests.
+func (h *APIHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Email    string `json:"email"`
 		Password string `json:"password"`
@@ -112,12 +105,12 @@ func (h *HTTPHandler) LoginAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Set the session cookie
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
+		Name:     h.config.Session.CookieName,
 		Value:    session.Token,
 		Path:     "/",
 		Expires:  session.ExpiresAt,
-		HttpOnly: true,
-		Secure:   false, // Set to true in production with HTTPS
+		HttpOnly: h.config.Session.HttpOnly,
+		Secure:   h.config.Session.Secure,
 		SameSite: http.SameSiteLaxMode,
 	})
 
@@ -135,10 +128,10 @@ func (h *HTTPHandler) LoginAPI(w http.ResponseWriter, r *http.Request) {
 	h.writeJSON(w, http.StatusOK, resp)
 }
 
-// LogoutAPI handles user logout requests.
-func (h *HTTPHandler) LogoutAPI(w http.ResponseWriter, r *http.Request) {
+// Logout handles user logout requests.
+func (h *APIHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	// Get session token from cookie
-	cookie, err := r.Cookie("session_token")
+	cookie, err := r.Cookie(h.config.Session.CookieName)
 	if err != nil {
 		h.writeError(w, http.StatusBadRequest, "No session token found")
 		return
@@ -153,12 +146,12 @@ func (h *HTTPHandler) LogoutAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Clear the session cookie
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
+		Name:     h.config.Session.CookieName,
 		Value:    "",
 		Path:     "/",
 		MaxAge:   -1, // Delete the cookie
-		HttpOnly: true,
-		Secure:   false, // Set to true in production with HTTPS
+		HttpOnly: h.config.Session.HttpOnly,
+		Secure:   h.config.Session.Secure,
 		SameSite: http.SameSiteLaxMode,
 	})
 
@@ -171,9 +164,9 @@ func (h *HTTPHandler) LogoutAPI(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetSession retrieves the current session information.
-func (h *HTTPHandler) GetSession(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) GetSession(w http.ResponseWriter, r *http.Request) {
 	// Get session token from cookie
-	cookie, err := r.Cookie("session_token")
+	cookie, err := r.Cookie(h.config.Session.CookieName)
 	if err != nil {
 		h.writeError(w, http.StatusUnauthorized, "No session token found")
 		return
@@ -200,50 +193,10 @@ func (h *HTTPHandler) GetSession(w http.ResponseWriter, r *http.Request) {
 	h.writeJSON(w, http.StatusOK, resp)
 }
 
-// LoginPage renders the login page.
-func (h *HTTPHandler) LoginPage(w http.ResponseWriter, r *http.Request) {
-	// Execute the login template directly
-	if err := h.templates.ExecuteTemplate(w, "login.html", nil); err != nil {
-		http.Error(w, fmt.Sprintf("Failed to render login page: %v", err), http.StatusInternalServerError)
-		return
-	}
-}
-
-// RegisterPage renders the registration page.
-func (h *HTTPHandler) RegisterPage(w http.ResponseWriter, r *http.Request) {
-	// Execute the register template directly
-	if err := h.templates.ExecuteTemplate(w, "register.html", nil); err != nil {
-		http.Error(w, fmt.Sprintf("Failed to render register page: %v", err), http.StatusInternalServerError)
-		return
-	}
-}
-
-// LogoutPage handles the frontend logout by invalidating the session and redirecting.
-func (h *HTTPHandler) LogoutPage(w http.ResponseWriter, r *http.Request) {
-	// Get session token from cookie
-	cookie, err := r.Cookie("session_token")
-	if err == nil && cookie.Value != "" {
-		// Call the service to logout the user (invalidate the session)
-		_ = h.authService.Logout(r.Context(), cookie.Value) // We ignore the error for frontend UX
-	}
-
-	// Clear the session cookie
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
-		Value:    "",
-		Path:     "/",
-		MaxAge:   -1, // Delete the cookie
-		HttpOnly: true,
-		Secure:   false, // Set to true in production with HTTPS
-		SameSite: http.SameSiteLaxMode,
-	})
-
-	// Redirect to home page after logout
-	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
+// Helper methods
 
 // writeJSON writes a JSON response.
-func (h *HTTPHandler) writeJSON(w http.ResponseWriter, status int, data interface{}) {
+func (h *APIHandler) writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 
@@ -254,7 +207,7 @@ func (h *HTTPHandler) writeJSON(w http.ResponseWriter, status int, data interfac
 }
 
 // writeError writes an error response.
-func (h *HTTPHandler) writeError(w http.ResponseWriter, status int, message string) {
+func (h *APIHandler) writeError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 
@@ -271,7 +224,7 @@ func (h *HTTPHandler) writeError(w http.ResponseWriter, status int, message stri
 }
 
 // parseJSON parses JSON request body.
-func (h *HTTPHandler) parseJSON(r *http.Request, v interface{}) error {
+func (h *APIHandler) parseJSON(r *http.Request, v interface{}) error {
 	// Check if content type is JSON
 	if r.Header.Get("Content-Type") != "application/json" {
 		return fmt.Errorf("content type is not application/json")

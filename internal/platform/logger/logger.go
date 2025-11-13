@@ -135,7 +135,7 @@ func (l *Logger) log(level Level, msg string, fields ...Field) {
 	entry := map[string]any{
 		"level": levelToString(level),
 		"msg":   msg,
-		"ts":    time.Now().Format(time.RFC3339Nano),
+		"ts":    time.Now().Format("2006-01-02T15:04:05Z07:00"), // RFC3339 without nanoseconds
 	}
 
 	// attach fields

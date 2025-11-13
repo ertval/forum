@@ -11,21 +11,32 @@ import (
 	postAdapters "forum/internal/modules/post/adapters"
 	reactionAdapters "forum/internal/modules/reaction/adapters"
 	userAdapters "forum/internal/modules/user/adapters"
+	"forum/internal/platform/config"
 )
 
-// Handlers holds all HTTP handler instances.
+// Handlers holds all HTTP handler instances (both API and Page handlers).
 type Handlers struct {
-	Auth         *authAdapters.HTTPHandler
-	User         *userAdapters.HTTPHandler
-	Post         *postAdapters.HTTPHandler
-	Comment      *commentAdapters.HTTPHandler
-	Reaction     *reactionAdapters.HTTPHandler
-	Moderation   *moderationAdapters.HTTPHandler
-	Notification *notificationAdapters.HTTPHandler
+	// API Handlers
+	AuthAPI         *authAdapters.APIHandler
+	UserAPI         *userAdapters.APIHandler
+	PostAPI         *postAdapters.APIHandler
+	CommentAPI      *commentAdapters.APIHandler
+	ReactionAPI     *reactionAdapters.APIHandler
+	ModerationAPI   *moderationAdapters.APIHandler
+	NotificationAPI *notificationAdapters.APIHandler
+
+	// Page Handlers
+	AuthPage         *authAdapters.PageHandler
+	UserPage         *userAdapters.PageHandler
+	PostPage         *postAdapters.PageHandler
+	CommentPage      *commentAdapters.PageHandler
+	ReactionPage     *reactionAdapters.PageHandler
+	ModerationPage   *moderationAdapters.PageHandler
+	NotificationPage *notificationAdapters.PageHandler
 }
 
 // initHandlers creates all HTTP handler instances with unified dependency injection.
-func initHandlers(services *ServiceContainer) *Handlers {
+func initHandlers(services *ServiceContainer, cfg *config.Config) *Handlers {
 	// Parse templates once and share between handlers that need them
 	templates, err := template.ParseGlob("templates/*.html")
 	if err != nil {
@@ -33,12 +44,22 @@ func initHandlers(services *ServiceContainer) *Handlers {
 	}
 
 	return &Handlers{
-		Auth:         authAdapters.NewHTTPHandler(services, templates),
-		User:         userAdapters.NewHTTPHandler(services, templates),
-		Post:         postAdapters.NewHTTPHandler(services, templates),
-		Comment:      commentAdapters.NewHTTPHandler(services, templates),
-		Reaction:     reactionAdapters.NewHTTPHandler(services, templates),
-		Moderation:   moderationAdapters.NewHTTPHandler(services, templates),
-		Notification: notificationAdapters.NewHTTPHandler(services, templates),
+		// Initialize API Handlers
+		AuthAPI:         authAdapters.NewAPIHandler(services, cfg),
+		UserAPI:         userAdapters.NewAPIHandler(services, cfg),
+		PostAPI:         postAdapters.NewAPIHandler(services, cfg),
+		CommentAPI:      commentAdapters.NewAPIHandler(services, cfg),
+		ReactionAPI:     reactionAdapters.NewAPIHandler(services, cfg),
+		ModerationAPI:   moderationAdapters.NewAPIHandler(services, cfg),
+		NotificationAPI: notificationAdapters.NewAPIHandler(services, cfg),
+
+		// Initialize Page Handlers
+		AuthPage:         authAdapters.NewPageHandler(services, templates, cfg),
+		UserPage:         userAdapters.NewPageHandler(services, templates, cfg),
+		PostPage:         postAdapters.NewPageHandler(services, templates, cfg),
+		CommentPage:      commentAdapters.NewPageHandler(services, templates, cfg),
+		ReactionPage:     reactionAdapters.NewPageHandler(services, templates, cfg),
+		ModerationPage:   moderationAdapters.NewPageHandler(services, templates, cfg),
+		NotificationPage: notificationAdapters.NewPageHandler(services, templates, cfg),
 	}
 }

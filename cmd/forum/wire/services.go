@@ -52,7 +52,7 @@ func initServices(repos *Repositories, sessionDuration time.Duration) *ServiceCo
 	return &ServiceContainer{
 		auth:         authApp.NewService(repos.Session, repos.User, sessionDuration),
 		user:         userApp.NewService(repos.User),
-		post:         postApp.NewService(repos.Post, repos.Category),
+		post:         postApp.NewPostService(repos.Post, repos.Category),
 		category:     postApp.NewCategoryService(repos.Category),
 		comment:      commentApp.NewService(repos.Comment),
 		reaction:     reactionApp.NewService(repos.Reaction),

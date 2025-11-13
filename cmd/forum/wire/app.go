@@ -57,7 +57,7 @@ func InitializeApp(cfg *config.Config, lgr *logger.Logger) (*App, error) {
 	services := initServices(repos, cfg.Session.Duration)
 
 	// 4. Initialize HTTP Handlers (Input Adapters)
-	handlers := initHandlers(services)
+	handlers := initHandlers(services, cfg)
 
 	// 5. Initialize HTTP Server
 	server := initServer(cfg, lgr, handlers)
@@ -110,14 +110,23 @@ func initServer(cfg *config.Config, lgr *logger.Logger, handlers *Handlers) *htt
 	lgr.Info("Registering static file handler")
 	server.Router().Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
 
-	// Register module routes
-	handlers.Auth.RegisterRoutes(server.Router())
-	handlers.User.RegisterRoutes(server.Router())
-	handlers.Post.RegisterRoutes(server.Router())
-	handlers.Comment.RegisterRoutes(server.Router())
-	handlers.Reaction.RegisterRoutes(server.Router())
-	handlers.Moderation.RegisterRoutes(server.Router())
-	handlers.Notification.RegisterRoutes(server.Router())
+	// Register API routes
+	handlers.AuthAPI.RegisterRoutes(server.Router())
+	handlers.UserAPI.RegisterRoutes(server.Router())
+	handlers.PostAPI.RegisterRoutes(server.Router())
+	handlers.CommentAPI.RegisterRoutes(server.Router())
+	handlers.ReactionAPI.RegisterRoutes(server.Router())
+	handlers.ModerationAPI.RegisterRoutes(server.Router())
+	handlers.NotificationAPI.RegisterRoutes(server.Router())
+
+	// Register Page routes
+	handlers.AuthPage.RegisterRoutes(server.Router())
+	handlers.UserPage.RegisterRoutes(server.Router())
+	handlers.PostPage.RegisterRoutes(server.Router())
+	handlers.CommentPage.RegisterRoutes(server.Router())
+	handlers.ReactionPage.RegisterRoutes(server.Router())
+	handlers.ModerationPage.RegisterRoutes(server.Router())
+	handlers.NotificationPage.RegisterRoutes(server.Router())
 
 	return server
 }

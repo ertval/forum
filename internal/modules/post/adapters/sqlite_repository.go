@@ -222,7 +222,7 @@ func (r *SQLitePostRepository) List(ctx context.Context, filter ports.PostFilter
 	var args []interface{}
 
 	// Filter by user (created posts)
-	if filter.UserID != "" {
+	if filter.UserID != 0 {
 		conditions = append(conditions, "p.author_id = ?")
 		args = append(args, filter.UserID)
 	}
@@ -240,7 +240,7 @@ func (r *SQLitePostRepository) List(ctx context.Context, filter ports.PostFilter
 	}
 
 	// Filter by liked posts
-	if filter.LikedByUserID != "" {
+	if filter.LikedByUserID != 0 {
 		query += `
 		INNER JOIN reactions r ON p.id = r.target_id 
 		`

@@ -188,7 +188,7 @@ func TestTimestampIsRecent(t *testing.T) {
 	if !ok {
 		t.Fatalf("ts not a string: %T", m["ts"])
 	}
-	parsed, err := time.Parse(time.RFC3339Nano, tsStr)
+	parsed, err := time.Parse("2006-01-02T15:04:05Z07:00", tsStr)
 	if err != nil {
 		t.Fatalf("failed to parse ts: %v", err)
 	}

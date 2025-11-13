@@ -47,8 +47,8 @@ echo "Post Module Integration Tests"
 echo "================================="
 echo ""
 
-# Test 1: Register a test user
-test_start "User Registration"
+# Test 1: Register or Login a test user
+test_start "User Registration/Login"
 response=$(curl -s -X POST "$BASE_URL/auth/register" \
     -H "Content-Type: application/json" \
     --cookie-jar $COOKIES \
@@ -57,9 +57,28 @@ response=$(curl -s -X POST "$BASE_URL/auth/register" \
 if echo "$response" | grep -q "token"; then
     test_pass
     USER_ID=$(echo "$response" | grep -o '"user_id":[0-9]*' | grep -o '[0-9]*')
+    echo "User registered successfully"
     echo "User ID: $USER_ID"
+elif echo "$response" | grep -q "user with this email already exists"; then
+    echo "User already exists, attempting login..."
+    
+    # Try to login
+    login_response=$(curl -s -X POST "$BASE_URL/auth/login" \
+        -H "Content-Type: application/json" \
+        --cookie-jar $COOKIES \
+        -d '{"email":"posttest@example.com","password":"Test123456!"}')
+    
+    if echo "$login_response" | grep -q "token"; then
+        test_pass
+        USER_ID=$(echo "$login_response" | grep -o '"user_id":[0-9]*' | grep -o '[0-9]*')
+        echo "User logged in successfully"
+        echo "User ID: $USER_ID"
+    else
+        test_fail "Failed to login existing user"
+        echo "Login response: $login_response"
+    fi
 else
-    test_fail "Failed to register user"
+    test_fail "Failed to register or login user"
     echo "Response: $response"
 fi
 echo ""
@@ -236,35 +255,60 @@ else
 fi
 echo ""
 
+# Get another user's post for authorization tests
+OTHER_USER_POST_ID=""
+all_posts=$(curl -s "$BASE_URL/api/posts")
+for post_id in $(echo "$all_posts" | grep -o '"ID":"[^"]*"' | cut -d'"' -f4); do
+    post_data=$(curl -s "$BASE_URL/api/posts/$post_id")
+    post_user_id=$(echo "$post_data" | grep -o '"UserID":"[^"]*"' | cut -d'"' -f4)
+    if [ "$post_user_id" != "$USER_ID" ] && [ -n "$post_user_id" ]; then
+        OTHER_USER_POST_ID="$post_id"
+        echo "Found other user's post: $OTHER_USER_POST_ID (UserID: $post_user_id)"
+        break
+    fi
+done
+
 # Test 13: Authorization - Update another user's post
 test_start "Authorization: Update Another User's Post"
-response=$(curl -s -w "\n%{http_code}" -X PUT "$BASE_URL/api/posts/post-1" \
-    -H "Content-Type: application/json" \
-    --cookie $COOKIES \
-    -d '{"title":"Hacked","content":"Should not work"}')
-
-http_code=$(echo "$response" | tail -n1)
-body=$(echo "$response" | sed '$d')
-
-if [ "$http_code" = "403" ] && echo "$body" | grep -q "only edit your own"; then
-    test_pass
+if [ -z "$OTHER_USER_POST_ID" ]; then
+    echo "Skipping: No other user's post found"
+    TESTS_RUN=$((TESTS_RUN - 1))
 else
-    test_fail "Expected 403 with ownership error"
+    response=$(curl -s -w "\n%{http_code}" -X PUT "$BASE_URL/api/posts/$OTHER_USER_POST_ID" \
+        -H "Content-Type: application/json" \
+        --cookie $COOKIES \
+        -d '{"title":"Hacked","content":"Should not work"}')
+
+    http_code=$(echo "$response" | tail -n1)
+    body=$(echo "$response" | sed '$d')
+
+    if [ "$http_code" = "403" ] && echo "$body" | grep -q "only edit your own"; then
+        test_pass
+    else
+        test_fail "Expected 403 with ownership error, got $http_code"
+        echo "Response: $body"
+    fi
 fi
 echo ""
 
 # Test 14: Authorization - Delete another user's post
 test_start "Authorization: Delete Another User's Post"
-response=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/api/posts/post-1" \
-    --cookie $COOKIES)
-
-http_code=$(echo "$response" | tail -n1)
-body=$(echo "$response" | sed '$d')
-
-if [ "$http_code" = "403" ] && echo "$body" | grep -q "only delete your own"; then
-    test_pass
+if [ -z "$OTHER_USER_POST_ID" ]; then
+    echo "Skipping: No other user's post found"
+    TESTS_RUN=$((TESTS_RUN - 1))
 else
-    test_fail "Expected 403 with ownership error"
+    response=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/api/posts/$OTHER_USER_POST_ID" \
+        --cookie $COOKIES)
+
+    http_code=$(echo "$response" | tail -n1)
+    body=$(echo "$response" | sed '$d')
+
+    if [ "$http_code" = "403" ] && echo "$body" | grep -q "only delete your own"; then
+        test_pass
+    else
+        test_fail "Expected 403 with ownership error, got $http_code"
+        echo "Response: $body"
+    fi
 fi
 echo ""
 

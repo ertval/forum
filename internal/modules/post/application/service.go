@@ -12,15 +12,15 @@ import (
 	"forum/internal/modules/post/ports"
 )
 
-// Service implements the PostService interface.
-type Service struct {
+// PostService implements the PostService interface.
+type PostService struct {
 	postRepo     ports.PostRepository
 	categoryRepo ports.CategoryRepository
 }
 
-// NewService creates a new post service.
-func NewService(postRepo ports.PostRepository, categoryRepo ports.CategoryRepository) *Service {
-	return &Service{
+// NewPostService creates a new post service.
+func NewPostService(postRepo ports.PostRepository, categoryRepo ports.CategoryRepository) *PostService {
+	return &PostService{
 		postRepo:     postRepo,
 		categoryRepo: categoryRepo,
 	}
@@ -41,7 +41,7 @@ func NewCategoryService(categoryRepo ports.CategoryRepository) ports.CategorySer
 // Create creates a new category.
 func (s *CategoryService) Create(ctx context.Context, name, description string) (*domain.Category, error) {
 	// Generate UUID for category
-	id, err := uuid.NewV4()
+	id, err := uuid.NewV7()
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate category ID: %w", err)
 	}
@@ -81,7 +81,7 @@ func (s *CategoryService) Delete(ctx context.Context, categoryID string) error {
 }
 
 // CreatePost creates a new post.
-func (s *Service) CreatePost(ctx context.Context, userID string, title, content string, categories []string, image []byte) (*domain.Post, error) {
+func (s *PostService) CreatePost(ctx context.Context, userID int, title, content string, categories []string, image []byte) (*domain.Post, error) {
 	// 1. Generate UUID for post
 	id, err := uuid.NewV4()
 	if err != nil {
@@ -127,12 +127,12 @@ func (s *Service) CreatePost(ctx context.Context, userID string, title, content 
 }
 
 // GetPost retrieves a post by ID.
-func (s *Service) GetPost(ctx context.Context, postID string) (*domain.Post, error) {
+func (s *PostService) GetPost(ctx context.Context, postID string) (*domain.Post, error) {
 	return s.postRepo.GetByID(ctx, postID)
 }
 
 // UpdatePost updates a post.
-func (s *Service) UpdatePost(ctx context.Context, postID string, title, content string) error {
+func (s *PostService) UpdatePost(ctx context.Context, postID string, title, content string) error {
 	// 1. Retrieve existing post
 	post, err := s.postRepo.GetByID(ctx, postID)
 	if err != nil {
@@ -154,12 +154,12 @@ func (s *Service) UpdatePost(ctx context.Context, postID string, title, content 
 }
 
 // DeletePost deletes a post.
-func (s *Service) DeletePost(ctx context.Context, postID string) error {
+func (s *PostService) DeletePost(ctx context.Context, postID string) error {
 	return s.postRepo.Delete(ctx, postID)
 }
 
 // ListPosts lists posts with optional filters.
-func (s *Service) ListPosts(ctx context.Context, filter ports.PostFilter) ([]*domain.Post, error) {
+func (s *PostService) ListPosts(ctx context.Context, filter ports.PostFilter) ([]*domain.Post, error) {
 	// Set default pagination if not specified
 	if filter.Limit <= 0 {
 		filter.Limit = 20 // Default limit

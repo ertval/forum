@@ -124,7 +124,10 @@ func Load() (*Config, error) {
 
 	cfg.Session.Secret = getEnvString("SESSION_SECRET", "defaultsecret")
 	cfg.Session.Duration = getEnvDuration("SESSION_DURATION", 24*time.Hour)
-	cfg.Session.CookieName = getEnvString("SESSION_COOKIE_NAME", "forum_session")
+	// Historically some adapters/templates used the hard-coded cookie name
+	// "session_token". Use that as the default to remain backwards
+	// compatible with the existing page handlers and templates.
+	cfg.Session.CookieName = getEnvString("SESSION_COOKIE_NAME", "session_token")
 	cfg.Session.Secure = getEnvBool("SESSION_SECURE", false)
 	cfg.Session.HttpOnly = getEnvBool("SESSION_HTTP_ONLY", true)
 

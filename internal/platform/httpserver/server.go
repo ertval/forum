@@ -72,12 +72,21 @@ func (s *Server) RegisterHandler(method, path string, handler http.HandlerFunc) 
 // RegisterMiddleware registers global middleware.
 // Middleware is executed in the order it is registered.
 func (s *Server) RegisterMiddleware(middleware Middleware) {
-	// Implementation placeholder
+	s.middleware = append(s.middleware, middleware)
 }
 
 // Start starts the HTTP and HTTPS servers.
 // Returns an error if the server fails to start.
 func (s *Server) Start() error {
+	// Apply middleware chain to the router
+	if len(s.middleware) > 0 {
+		s.handler = Chain(s.middleware...)(s.router)
+		s.httpServer.Handler = s.handler
+		if s.tlsServer != nil {
+			s.tlsServer.Handler = s.handler
+		}
+	}
+
 	errChan := make(chan error, 2)
 
 	// Start HTTP server

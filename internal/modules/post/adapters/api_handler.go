@@ -1,159 +1,57 @@
-// INPUT ADAPTER - HTTP Handler
-// Package adapters implements HTTP handlers for post endpoints.
+// INPUT ADAPTER - HTTP API Handler
+// Package adapters implements HTTP API handlers for post endpoints.
 package adapters
 
 import (
 	"encoding/json"
 	"fmt"
-	"html/template"
+	"forum/internal/platform/config"
 	"net/http"
 	"strconv"
 	"strings"
 
 	authPorts "forum/internal/modules/auth/ports"
-	userPorts "forum/internal/modules/user/ports"
-
 	postDomain "forum/internal/modules/post/domain"
 	postPorts "forum/internal/modules/post/ports"
 )
 
-// HTTPHandler handles HTTP requests for posts.
-type HTTPHandler struct {
+// APIHandler handles HTTP API requests for posts.
+type APIHandler struct {
 	postService     postPorts.PostService
 	categoryService postPorts.CategoryService
 	authService     authPorts.AuthService
-	userService     userPorts.UserService
-	templates       *template.Template
+	config          *config.Config
 }
 
-// ServiceContainer defines the minimal interface needed by this handler.
-type ServiceContainer interface {
+// APIServiceContainer defines the minimal interface needed by the API handler.
+type APIServiceContainer interface {
 	Post() postPorts.PostService
 	Category() postPorts.CategoryService
 	Auth() authPorts.AuthService
-	User() userPorts.UserService
 }
 
-// NewHTTPHandler creates a new HTTP handler for posts with unified dependency injection.
-func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HTTPHandler {
-	return &HTTPHandler{
+// NewAPIHandler creates a new HTTP API handler for posts.
+func NewAPIHandler(services APIServiceContainer, cfg *config.Config) *APIHandler {
+	return &APIHandler{
 		postService:     services.Post(),
 		categoryService: services.Category(),
 		authService:     services.Auth(),
-		userService:     services.User(),
-		templates:       templates,
+		config:          cfg,
 	}
 }
 
-// RegisterRoutes registers all post routes.
-func (h *HTTPHandler) RegisterRoutes(router *http.ServeMux) {
-	// Frontend routes
-	router.HandleFunc("GET /", h.HomePage)
-
-	// API routes
+// RegisterRoutes registers all post API routes.
+func (h *APIHandler) RegisterRoutes(router *http.ServeMux) {
 	router.HandleFunc("POST /api/posts", h.CreatePost)
 	router.HandleFunc("GET /api/posts", h.ListPosts)
 	router.HandleFunc("GET /api/posts/{id}", h.GetPost)
 	router.HandleFunc("PUT /api/posts/{id}", h.UpdatePost)
 	router.HandleFunc("DELETE /api/posts/{id}", h.DeletePost)
-
-	// Category routes
 	router.HandleFunc("GET /api/categories", h.ListCategories)
 }
 
-// HomePage handles the homepage rendering with post list.
-func (h *HTTPHandler) HomePage(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
-		http.NotFound(w, r)
-		return
-	}
-
-	ctx := r.Context()
-
-	// Get session token from cookie
-	cookie, err := r.Cookie("session_token")
-	var currentUser any = nil // This will hold user info if logged in
-
-	if err == nil && cookie.Value != "" {
-		// Validate the session using the auth service
-		session, err := h.authService.ValidateSession(ctx, cookie.Value)
-		if err == nil && session != nil {
-			// Get actual user details using user service
-			user, err := h.userService.GetByID(ctx, session.UserID)
-			if err == nil && user != nil {
-				currentUser = map[string]interface{}{
-					"ID":       user.ID,
-					"Username": user.Username,
-				}
-			} else {
-				// If we can't get user details, still create with minimal info
-				currentUser = map[string]interface{}{
-					"ID":       session.UserID,
-					"Username": "user" + fmt.Sprintf("%d", session.UserID),
-				}
-			}
-		}
-	}
-
-	// Parse filter parameters
-	category := r.URL.Query().Get("category")
-	myPosts := r.URL.Query().Get("my_posts") == "true"
-	likedPosts := r.URL.Query().Get("liked_posts") == "true"
-
-	// Build filter
-	filter := postPorts.PostFilter{
-		Limit: 50, // Default limit
-	}
-
-	if category != "" {
-		filter.Categories = []string{category}
-	}
-
-	if myPosts && currentUser != nil {
-		// filter.UserID = currentUser.ID
-	}
-
-	if likedPosts && currentUser != nil {
-		// filter.LikedByUserID = currentUser.ID
-	}
-
-	// Fetch posts
-	posts, err := h.postService.ListPosts(ctx, filter)
-	if err != nil {
-		http.Error(w, "Failed to load posts", http.StatusInternalServerError)
-		return
-	}
-
-	// Fetch all categories for filter dropdown
-	var categories []*postDomain.Category
-	if h.categoryService != nil {
-		categories, err = h.categoryService.List(ctx)
-		if err != nil {
-			// Log error but continue - categories are not critical
-			categories = []*postDomain.Category{}
-		}
-	}
-
-	// Prepare template data for home page
-	data := map[string]interface{}{
-		"Title":            "Home",
-		"Posts":            posts,
-		"Categories":       categories,
-		"SelectedCategory": category,
-		"MyPosts":          myPosts,
-		"LikedPosts":       likedPosts,
-		"User":             currentUser,
-	}
-
-	// Render template
-	if err := h.templates.ExecuteTemplate(w, "base.html", data); err != nil {
-		http.Error(w, "Failed to render page", http.StatusInternalServerError)
-		return
-	}
-}
-
 // CreatePost handles post creation requests.
-func (h *HTTPHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	// Get user from session
@@ -194,7 +92,7 @@ func (h *HTTPHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetPost handles post retrieval requests.
-func (h *HTTPHandler) GetPost(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	// Extract post ID from path
@@ -219,7 +117,7 @@ func (h *HTTPHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 }
 
 // UpdatePost handles post update requests.
-func (h *HTTPHandler) UpdatePost(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) UpdatePost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	// Get user from session
@@ -281,7 +179,7 @@ func (h *HTTPHandler) UpdatePost(w http.ResponseWriter, r *http.Request) {
 }
 
 // DeletePost handles post deletion requests.
-func (h *HTTPHandler) DeletePost(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) DeletePost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	// Get user from session
@@ -329,7 +227,7 @@ func (h *HTTPHandler) DeletePost(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListPosts handles listing posts with filters.
-func (h *HTTPHandler) ListPosts(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) ListPosts(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	// Parse filter parameters
@@ -350,16 +248,20 @@ func (h *HTTPHandler) ListPosts(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if userID := r.URL.Query().Get("user_id"); userID != "" {
-		filter.UserID = userID
+	if userIDStr := r.URL.Query().Get("user_id"); userIDStr != "" {
+		if userID, err := strconv.Atoi(userIDStr); err == nil {
+			filter.UserID = userID
+		}
 	}
 
 	if categories := r.URL.Query().Get("categories"); categories != "" {
 		filter.Categories = strings.Split(categories, ",")
 	}
 
-	if likedBy := r.URL.Query().Get("liked_by"); likedBy != "" {
-		filter.LikedByUserID = likedBy
+	if likedByStr := r.URL.Query().Get("liked_by"); likedByStr != "" {
+		if likedBy, err := strconv.Atoi(likedByStr); err == nil {
+			filter.LikedByUserID = likedBy
+		}
 	}
 
 	// Get posts
@@ -373,7 +275,7 @@ func (h *HTTPHandler) ListPosts(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListCategories handles listing all categories.
-func (h *HTTPHandler) ListCategories(w http.ResponseWriter, r *http.Request) {
+func (h *APIHandler) ListCategories(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	categories, err := h.categoryService.List(ctx)
@@ -388,34 +290,33 @@ func (h *HTTPHandler) ListCategories(w http.ResponseWriter, r *http.Request) {
 // Helper methods
 
 // getUserIDFromSession extracts user ID from session cookie.
-func (h *HTTPHandler) getUserIDFromSession(r *http.Request) (string, error) {
-	cookie, err := r.Cookie("session_token")
+func (h *APIHandler) getUserIDFromSession(r *http.Request) (int, error) {
+	cookie, err := r.Cookie(h.config.Session.CookieName)
 	if err != nil {
-		return "", fmt.Errorf("no session cookie")
+		return 0, fmt.Errorf("no session cookie")
 	}
 
 	session, err := h.authService.ValidateSession(r.Context(), cookie.Value)
 	if err != nil {
-		return "", fmt.Errorf("invalid session")
+		return 0, fmt.Errorf("invalid session")
 	}
 
-	// Convert int user ID to string
-	return strconv.Itoa(session.UserID), nil
+	return session.UserID, nil
 }
 
 // parseJSON parses JSON request body.
-func (h *HTTPHandler) parseJSON(r *http.Request, v interface{}) error {
+func (h *APIHandler) parseJSON(r *http.Request, v interface{}) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
 // writeJSON writes JSON response.
-func (h *HTTPHandler) writeJSON(w http.ResponseWriter, status int, v interface{}) {
+func (h *APIHandler) writeJSON(w http.ResponseWriter, status int, v interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(v)
 }
 
 // writeError writes error response.
-func (h *HTTPHandler) writeError(w http.ResponseWriter, status int, message string) {
+func (h *APIHandler) writeError(w http.ResponseWriter, status int, message string) {
 	h.writeJSON(w, status, map[string]string{"error": message})
 }
