@@ -1,4 +1,23 @@
-/* Base Styles for Forum Application */
+/* Modern Base Styles for Forum Application with Pastel Colors */
+:root {
+    --primary-color: #a7c5eb;        /* Soft blue */
+    --primary-hover: #89a9d6;        /* Slightly darker blue */
+    --secondary-color: #e6b5bc;      /* Soft pink */
+    --accent-color: #b8e0d2;         /* Soft mint */
+    --background: #f9f7f7;           /* Soft cream */
+    --surface: #ffffff;              /* Pure white */
+    --text-primary: #4a5568;         /* Soft dark gray */
+    --text-secondary: #718096;       /* Medium gray */
+    --border-color: #e2e8f0;         /* Light gray */
+    --success-color: #c6f0c2;        /* Soft green */
+    --warning-color: #f9d78a;        /* Soft yellow */
+    --error-color: #f5c6cb;          /* Soft red */
+    --shadow-sm: 0 1px 2px 0 rgba(167, 197, 235, 0.15);
+    --shadow: 0 4px 6px -1px rgba(167, 197, 235, 0.1), 0 2px 4px -1px rgba(167, 197, 235, 0.08);
+    --shadow-lg: 0 10px 15px -3px rgba(167, 197, 235, 0.1), 0 4px 6px -2px rgba(167, 197, 235, 0.07);
+    --radius: 12px;
+    --radius-sm: 8px;
+}
 
 * {
     margin: 0;
@@ -9,147 +28,261 @@
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 1.6;
-    color: #333;
-    background-color: #f5f5f5;
+    color: var(--text-primary);
+    background-color: var(--background);
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 1.5rem;
 }
 
 /* Header */
 header {
-    background-color: #2c3e50;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
     color: white;
-    padding: 0.5rem 0;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    padding: 1rem 0;
+    box-shadow: var(--shadow);
     position: sticky;
     top: 0;
     z-index: 1000;
+    backdrop-filter: blur(10px);
 }
 
 header nav .container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 40px;
+    min-height: 60px;
 }
 
 header h1 {
     margin: 0;
+    font-weight: 700;
 }
 
 header h1 a {
-    color: white;
+    color: var(--text-primary);
     text-decoration: none;
-    font-size: 1.3rem;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+header h1 a::before {
+    content: "💬";
+    font-size: 1.8rem;
 }
 
 header nav ul {
     list-style: none;
     display: flex;
-    gap: 15px;
+    gap: 0.5rem;
     align-items: center;
 }
 
+header nav li {
+    font-size: 0.95rem;
+}
+
 header nav a {
-    color: white;
+    color: var(--text-primary);
     text-decoration: none;
-    transition: opacity 0.2s;
-    font-size: 0.9rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+    font-weight: 500;
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 header nav a:hover {
-    opacity: 0.8;
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
 }
 
 /* Main Content */
 main {
-    padding: 2rem 0;
-    min-height: calc(100vh - 200px);
+    padding: 2.5rem 0;
+    min-height: calc(100vh - 250px);
 }
 
 /* Footer */
 footer {
-    background-color: #2c3e50;
-    color: white;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: var(--text-primary);
     text-align: center;
-    padding: 1.5rem 0;
-    margin-top: 3rem;
+    padding: 2.5rem 0;
+    margin-top: 4rem;
+    border-top: 1px solid var(--border-color);
+}
+
+footer p {
+    margin: 0.25rem 0;
+    color: var(--text-primary);
 }
 
 /* Common Form Styles */
 .form-group {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
 }
 
 .form-group label {
     display: block;
     margin-bottom: 0.5rem;
-    font-weight: 500;
-    color: #555;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
 }
 
-.form-group input {
+.form-group input,
+.form-group textarea,
+.form-group select {
     width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
     font-size: 1rem;
-    transition: border-color 0.2s;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    background-color: var(--surface);
+    color: var(--text-primary);
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
     outline: none;
-    border-color: #3498db;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(167, 197, 235, 0.3);
 }
 
-button {
-    padding: 0.75rem;
-    background-color: #3498db;
-    color: white;
+button, .btn-primary, .btn-secondary {
+    padding: 0.75rem 1.5rem;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.2s ease;
+    display: inline-block;
+    text-decoration: none;
+    border: 1px solid transparent;
 }
 
-button:hover {
-    background-color: #2980b9;
+button, .btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: var(--text-primary);
+}
+
+button:hover, .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+    background: linear-gradient(135deg, var(--primary-hover) 0%, #a0d6c1 100%);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #d4abaf 100%);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #d4abaf 0%, #c29fa4 100%);
+}
+
+.btn-edit {
+    background: linear-gradient(135deg, var(--accent-color) 0%, #a0d4c0 100%);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.btn-edit:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+    background: linear-gradient(135deg, #a0d4c0 0%, #8fcaa9 100%);
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, var(--error-color) 0%, #e8b0b7 100%);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.btn-delete:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+    background: linear-gradient(135deg, #e8b0b7 0%, #e09aa5 100%);
 }
 
 a {
-    color: #3498db;
+    color: var(--primary-color);
     text-decoration: none;
+    transition: color 0.2s ease;
 }
 
 a:hover {
-    text-decoration: underline;
+    color: var(--primary-hover);
+}
+
+/* Error Messages */
+.error-message {
+    background: var(--error-color);
+    color: #721c24;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #dc3545;
+    box-shadow: var(--shadow-sm);
+}
+
+.success-message {
+    background: var(--success-color);
+    color: #155724;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #28a745;
+    box-shadow: var(--shadow-sm);
+}
+
+.warning-message {
+    background: var(--warning-color);
+    color: #856404;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #ffc107;
+    box-shadow: var(--shadow-sm);
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
     .container {
-        padding: 0 15px;
+        padding: 0 1rem;
     }
-    
-    header nav .container {
-        flex-direction: column;
-        gap: 0.5rem;
-        height: auto;
-        padding: 0.5rem 0;
+
+    header h1 a {
+        font-size: 1.25rem;
     }
-    
+
     header nav ul {
-        gap: 10px;
-        flex-wrap: wrap;
-        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    header nav a {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
     }
 }

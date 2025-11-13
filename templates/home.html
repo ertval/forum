@@ -1,7 +1,6 @@
-    <link rel="stylesheet" href="/static/css/home.css">
 {{define "content"}}
 <div class="home">
-    <div class="filters">
+    <div class="filters fade-in delay-1">
         <h2>Filter Posts</h2>
         <form method="GET" action="/">
             <div class="filter-group">
@@ -13,7 +12,7 @@
                     {{end}}
                 </select>
             </div>
-            
+
             {{if .User}}
             <div class="filter-group">
                 <label>
@@ -28,17 +27,17 @@
                 </label>
             </div>
             {{end}}
-            
+
             <button type="submit">Apply Filters</button>
         </form>
     </div>
 
-    <div class="posts">
+    <div class="posts fade-in delay-2">
         <h2>Posts</h2>
-        
+
         {{if .Posts}}
             {{range .Posts}}
-            <article class="post-card">
+            <article class="post-card fade-in">
                 <div class="post-header">
                     <h3><a href="/posts/{{.ID}}">{{.Title}}</a></h3>
                     <div class="post-meta">
@@ -46,34 +45,34 @@
                         <span class="date">{{.CreatedAt.Format "Jan 02, 2006"}}</span>
                     </div>
                 </div>
-                
+
                 {{if .ImageURL}}
                 <div class="post-image">
-                    <img src="{{.ImageURL}}" alt="{{.Title}}">
+                    <img src="{{.ImageURL}}" alt="{{.Title}}" loading="lazy">
                 </div>
                 {{end}}
-                
+
                 <div class="post-content">
                     <p>{{.Content}}</p>
                 </div>
-                
+
                 <div class="post-footer">
                     <div class="categories">
                         {{range .Categories}}
-                            <span class="category-tag">{{.}}</span>
+                            <a href="/?category={{.}}" class="category-tag">{{.}}</a>
                         {{end}}
                     </div>
-                    
+
                     <div class="post-actions">
-                        <span class="likes">👍 {{.LikeCount}}</span>
-                        <span class="dislikes">👎 {{.DislikeCount}}</span>
-                        <span class="comments">💬 {{.CommentCount}}</span>
+                        <span class="likes">{{.LikeCount}} 👍</span>
+                        <span class="dislikes">{{.DislikeCount}} 👎</span>
+                        <span class="comments">{{.CommentCount}} 💬</span>
                     </div>
                 </div>
             </article>
             {{end}}
         {{else}}
-            <p class="no-posts">No posts found. {{if .User}}<a href="/posts/new">Create the first post!</a>{{else}}<a href="/register">Register</a> to create posts.{{end}}</p>
+            <p class="no-posts fade-in delay-3">No posts found. {{if .User}}<a href="/posts/new">Create the first post!</a>{{else}}<a href="/register">Register</a> to create posts.{{end}}</p>
         {{end}}
     </div>
 </div>

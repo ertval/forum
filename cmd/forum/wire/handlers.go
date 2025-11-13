@@ -37,11 +37,17 @@ type Handlers struct {
 
 // initHandlers creates all HTTP handler instances with unified dependency injection.
 func initHandlers(services *ServiceContainer, cfg *config.Config) *Handlers {
-	// Parse templates once and share between handlers that need them
-	templates, err := template.ParseGlob("templates/*.html")
-	if err != nil {
-		panic(err)
-	}
+	// Parse templates with proper associations
+	// Load base template first
+	templates := template.Must(template.New("").ParseFiles(
+		"templates/base.html",
+		"templates/home.html",
+		"templates/login.html",
+		"templates/register.html",
+		"templates/post_create.html",
+		"templates/post_edit.html",
+		"templates/post_view.html",
+	))
 
 	return &Handlers{
 		// Initialize API Handlers

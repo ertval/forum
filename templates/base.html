@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Title}} - Forum</title>
     <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/pages.css">
+    <link rel="stylesheet" href="/static/css/enhanced.css">
+    <style>
+        /* Animation for page elements */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+    </style>
 </head>
 <body>
     <header>
@@ -26,7 +45,7 @@
     </header>
 
     <main>
-        <div class="container">
+        <div class="container fade-in">
             {{template "content" .}}
         </div>
     </main>
@@ -39,5 +58,15 @@
     </footer>
 
     <script src="/static/js/app.js"></script>
+    <script>
+        // Add animation to page elements when they appear
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('main .container > *');
+            elements.forEach((el, index) => {
+                el.classList.add('fade-in');
+                el.classList.add(`delay-${index+1}`);
+            });
+        });
+    </script>
 </body>
 </html>

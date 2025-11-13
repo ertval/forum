@@ -1,0 +1,49 @@
+{{define "content"}}
+<div class="post-edit fade-in">
+    <h2>Edit Post</h2>
+
+    {{if .Error}}
+    <div class="error-message fade-in">
+        <p>{{.Error}}</p>
+    </div>
+    {{end}}
+
+    {{if .Post}}
+    <form method="POST" action="/posts/{{.Post.ID}}/edit" class="post-form fade-in">
+        <div class="form-group fade-in delay-1">
+            <label for="title">Title *</label>
+            <input type="text" id="title" name="title" required maxlength="300"
+                   placeholder="Enter post title..." value="{{.Post.Title}}">
+            <span class="form-hint">Maximum 300 characters</span>
+        </div>
+
+        <div class="form-group fade-in delay-2">
+            <label for="content">Content *</label>
+            <textarea id="content" name="content" required maxlength="50000" rows="10"
+                      placeholder="Write your post content...">{{.Post.Content}}</textarea>
+            <span class="form-hint">Maximum 50,000 characters</span>
+        </div>
+
+        <div class="form-group fade-in delay-3">
+            <label>Current Categories</label>
+            <div class="current-categories">
+                {{range .Post.Categories}}
+                <span class="category-tag">{{.}}</span>
+                {{end}}
+            </div>
+            <span class="form-hint">Categories cannot be changed after creation</span>
+        </div>
+
+        <div class="form-actions fade-in delay-4">
+            <button type="submit" class="btn-primary">Save Changes</button>
+            <a href="/posts/{{.Post.ID}}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+    {{else}}
+    <div class="error-message fade-in">
+        <p>Post not found or you don't have permission to edit it.</p>
+        <a href="/">Return to Home</a>
+    </div>
+    {{end}}
+</div>
+{{end}}

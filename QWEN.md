@@ -1,372 +1,333 @@
-# Forum - AI Coding Agent Instructions
+# Forum - Modular Monolith Web Application
 
-## Architecture Overview
+## Project Overview
 
-This is a **Modular Monolith** Go 1.24+ application implementing a forum system. Each module follows **Hexagonal Architecture** (Ports & Adapters) with a strict 4-directory structure:
+A modern web forum built with Go, following Hexagonal Architecture principles. Clean, testable, idiomatic Go code organized as a Modular Monolith. The project is currently in an advanced development phase with core functionality implemented and working.
+
+### Key Features (Implemented)
+
+- **Authentication & Authorization**: User registration, login, logout, session management with secure password hashing
+- **Posts & Categories**: Full CRUD operations for posts with multiple categories support
+- **User Profiles**: Profile management and viewing user activity
+- **Security**: Rate limiting, CSRF protection, input validation, secure session management
+- **API Endpoints**: RESTful API for all core operations
+- **Modern UI**: Responsive HTML templates with CSS styling
+
+### Key Features (Planned)
+
+- **Comments**: Comment on posts with support for nested threads
+- **Reactions**: Like/dislike posts and comments
+- **Moderation System**: User roles and content moderation features
+- **Notifications**: User notifications for interactions
+- **Image Upload**: Support for image uploads with posts
+
+### Architecture
+
+The project follows **Hexagonal Architecture** (Ports and Adapters) organized as a **Modular Monolith**:
+
+```
+                    ┌─────────────────────────┐
+                    │   HTTP Handlers (IN)    │
+                    │   CLI Commands (IN)     │
+                    └───────────┬─────────────┘
+                                │
+                    ┌───────────▼─────────────┐
+                    │    INPUT PORTS          │
+                    │  (Service Interfaces)   │
+                    └───────────┬─────────────┘
+                                │
+            ┌───────────────────▼───────────────────┐
+            │          DOMAIN CORE                  │
+            │   • Entities                          │
+            │   • Business Rules                    │
+            │   • Domain Logic                      │
+            │   • NO external dependencies          │
+            └───────────────────┬───────────────────┘
+                                │
+                    ┌───────────▼─────────────┐
+                    │   OUTPUT PORTS          │
+                    │ (Repository Interfaces) │
+                    └───────────┬─────────────┘
+                                │
+                    ┌───────────▼─────────────┐
+                    │  SQLite Repos (OUT)     │
+                    │  External APIs (OUT)    │
+                    └─────────────────────────┘
+```
+
+### Module Structure
+
+Every module follows this **exact 4-directory layout**:
 
 ```
 module/
-├── domain/          # Entities, business rules, errors (no external dependencies)
-├── ports/           # service.go (INPUT PORT), repository.go (OUTPUT PORT)
-├── application/     # service.go - business logic orchestration
-└── adapters/        # http_handler.go (INPUT), sqlite_repository.go (OUTPUT)
+├── domain/          # Pure business logic (no imports except stdlib)
+│   ├── entity.go    # Domain entities with validation
+│   └── errors.go    # Domain-specific errors
+│
+├── ports/           # Interface definitions
+│   ├── service.go   # INPUT PORT - Use case definitions
+│   └── repository.go # OUTPUT PORT - Data access contract
+│
+├── application/     # Orchestration layer
+│   └── service.go   # Implements ports/service.go
+│                    # Uses ports/repository.go
+│
+└── adapters/        # Technical implementations (flat, no subdirs)
+    ├── api_handler.go      # INPUT - HTTP API endpoints
+    ├── page_handler.go     # INPUT - HTTP page endpoints
+    └── sqlite_repository.go # OUTPUT - Database access
 ```
 
-### Critical Pattern: Port/Adapter Annotations
+### Port/Adapter Markers
 
-Every file in `ports/` and `adapters/` MUST have a header comment declaring its type:
-- `// INPUT PORT - Service Interface` - Defines use cases
-- `// OUTPUT PORT - Repository Interface` - Data access contracts  
-- `// INPUT ADAPTER - HTTP Handler` - HTTP request handlers
-- `// OUTPUT ADAPTER - SQLite Repository` - Database implementations
-
-**Example**: See `internal/modules/auth/ports/service.go` and `internal/modules/auth/adapters/http_handler.go`
-
-### Dependency Rules (Strict)
-```
-domain      → Can import: stdlib ONLY
-ports       → Can import: domain only
-application → Can import: domain, ports
-adapters    → Can import: domain, ports
-```
-**Cross-module communication**: Import `ports.XService` interface only, never internal implementations.
-
-## Module Categories
-
-**Core Modules** (required): auth, user, post, comment, reaction  
-**Optional Modules** (marked with `[OPTIONAL FEATURE:]` in code): moderation, notification
-
-When working on optional features, preserve all `[OPTIONAL FEATURE]` comments in code and documentation.
-
-## Current Implementation Status (~10% Complete)
-
-⚠️ **Initial scaffolding phase**:
-- Module structure fully scaffolded with placeholder files
-- Most implementations contain `// TODO:` comments marking unfinished work
-- Database migrations defined in `migrations/` (auto-applied on startup via `database.Migrator`)
-- When implementing features, **replace TODO placeholders** with actual logic
-- See `docs/IMPLEMENTATION_ROADMAP.md` for detailed phase breakdown and priorities
-
-## Critical Workflows
-
-### Adding a New Feature (Follow This Exact Order)
-
-```text
-# 1. Domain layer
-internal/modules/{module}/domain/{entity}.go      # Add entities
-internal/modules/{module}/domain/errors.go        # Add domain errors
-
-# 2. Ports (interfaces)
-internal/modules/{module}/ports/service.go        # Define use cases (INPUT PORT)
-internal/modules/{module}/ports/repository.go     # Define data access (OUTPUT PORT)
-
-# 3. Application layer
-internal/modules/{module}/application/service.go  # Implement business logic
-
-# 4. Adapters
-internal/modules/{module}/adapters/sqlite_repository.go  # Implement data access
-internal/modules/{module}/adapters/http_handler.go       # Implement HTTP handlers
-
-# 5. Wire in cmd/forum/wire/ (critical for DI)
-cmd/forum/wire/repositories.go    # Add NewRepository() call
-cmd/forum/wire/services.go        # Add NewService() call
-cmd/forum/wire/handlers.go        # Add NewHTTPHandler() call
-cmd/forum/wire/app.go             # Register routes: handler.RegisterRoutes(server.Router())
-
-# 6. Database (if schema changes)
-migrations/NNN_{module}_{description}.sql  # Add migration with Up/Down markers
-```
-
-### Dependency Injection Wiring Order (cmd/forum/wire/)
-
-All DI happens in `cmd/forum/wire/` called from `main.go`:
-
-1. **Config & Logger** → `config.Load()`, `logger.New()` (in main.go)
-2. **Database** → Connect & run migrations (in `wire/app.go:initDatabase()`)
-3. **Repositories** → All SQLite repos (in `wire/repositories.go`)
-4. **Services** → Inject repos into services (in `wire/services.go`)
-5. **Handlers** → Inject services into handlers (in `wire/handlers.go`)
-6. **Routes** → Register via `handler.RegisterRoutes(router)` (in `wire/app.go`)
-
-**Example from wire/app.go:**
-```go
-// 3. Repositories (Output Adapters)
-sessionRepo := authAdapters.NewSQLiteSessionRepository(dbConn.DB())
-// 4. Services (Application Layer)
-authService := authApp.NewAuthService(sessionRepo, authUserRepo)
-// 5. Handlers (Input Adapters)
-authHandler := authAdapters.NewHTTPHandler(authService)
-// 6. Register routes
-authHandler.RegisterRoutes(server.Router())
-```
-
-**Never use dependency injection frameworks**. All wiring is explicit.
-
-## Feature Implementation Requirements
-
-**Authentication (auth module):**
-- Email + username + password registration
-- Session management with UUID tokens (via `gofrs/uuid` or `google/uuid`)
-- Password encryption with bcrypt (cost factor: 10-12)
-- Cookie-based sessions: HttpOnly, Secure, SameSite=Lax
-- Session expiration (default: 24h, configurable)
-- Only ONE active session per user (invalidate old sessions on new login)
-- Validate email format, username uniqueness, password strength
-
-**Posts (post module):**
-- Title + content + optional image
-- Associate 1+ categories per post
-- Image validation: JPEG, PNG, GIF only, max 20MB
-- Store images in `static/uploads/` with unique filenames
-- Posts visible to all (guests + users)
-- Only registered users can create/edit/delete own posts
-
-**Comments (comment module):**
-- Associate with posts, include user_id + timestamp
-- Comments visible to all users
-- Only registered users can create/edit/delete own comments
-- Empty comments must be rejected
-
-**Reactions (reaction module):**
-- Like/dislike for posts AND comments
-- Track user_id + target (post/comment) + type (like/dislike)
-- User cannot like AND dislike same target (toggle behavior)
-- Reaction counts visible to all users
-
-**Filtering (post module):**
-- By category (all users)
-- By created posts (registered user's own posts)
-- By liked posts (registered user's liked posts)
-
-**User Roles (user module - OPTIONAL):**
-- Guest: read-only access
-- User: create, comment, react
-- Moderator: delete content, create reports
-- Administrator: promote/demote users, manage categories, review reports
-
-
-## Database & Migrations
-
-- **Database**: SQLite with `github.com/mattn/go-sqlite3` (requires CGO)
-- **Migrations**: Sequential numbered SQL files in `migrations/`, named `NNN_module_description.sql`
-- **Auto-apply**: Migrations run automatically on startup via `database.Migrator` in `main.go`
-- **Pattern**: Each migration includes `-- +migrate Up` and `-- +migrate Down` markers
-- **Foreign keys**: Always include `ON DELETE CASCADE` where appropriate
-- **Indexes**: Create for frequently queried columns (tokens, user_id, expires_at)
-
-**Example migration structure (`migrations/001_auth_create_sessions.sql`):**
-```sql
--- +migrate Up
-CREATE TABLE IF NOT EXISTS sessions (
-    id TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL,
-    token TEXT UNIQUE NOT NULL,
-    expires_at DATETIME NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-CREATE INDEX idx_sessions_token ON sessions(token);
-
--- +migrate Down
-DROP INDEX IF EXISTS idx_sessions_token;
-DROP TABLE IF EXISTS sessions;
-```
-
-## Error Handling
-
-Two-layer error system:
-1. **Domain errors** (`domain/errors.go`): Simple `errors.New()` declarations per module
-2. **Platform errors** (`internal/platform/errors/errors.go`): Structured errors with codes
+Every file in `ports/` and `adapters/` has a header comment:
 
 ```go
-// Domain layer - simple errors
-var ErrSessionExpired = errors.New("session has expired")
-
-// Platform layer - structured errors with HTTP mapping
-return errors.Wrap(err, errors.ErrCodeInternal, "failed to create session")
+// INPUT PORT - Service Interface
+// OUTPUT PORT - Repository Interface
+// INPUT ADAPTER - HTTP API Handler
+// OUTPUT ADAPTER - SQLite Repository
 ```
 
-HTTP handlers should map domain errors to HTTP status codes using `errors.HTTPStatus()`.
+## Building and Running
+
+### Prerequisites
+- Go 1.24+
+- Docker & Docker Compose (for containerized deployment)
+- SQLite3
+
+### Local Development
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd forum
+   ```
+
+2. **Install dependencies**
+   ```bash
+   go mod download
+   ```
+
+3. **Run the application**
+   ```bash
+   go run cmd/forum/main.go
+   ```
+
+4. **Access the forum**
+   - HTTP: http://localhost:8080
+   - HTTPS: https://localhost:8443 (if TLS configured)
+
+### Docker Deployment
+
+1. **Build and run with Docker Compose**
+   ```bash
+   docker-compose up --build
+   ```
+
+2. **Access the forum**
+   - http://localhost:8080
+
+### Building Binary
+
+```bash
+# Local build
+go build -o bin/forum cmd/forum/main.go
+
+# With CGO (required for SQLite)
+CGO_ENABLED=1 go build -o bin/forum cmd/forum/main.go
+```
+
+## Project Structure
+
+```
+forum/
+├── bin/                     # Compiled binaries
+├── cmd/
+│   └── forum/              # Application entry point
+│       ├── main.go         # Minimal entry point
+│       └── wire/           # Dependency injection package
+│           ├── app.go      # Application struct and lifecycle
+│           ├── handlers.go # HTTP handler initialization
+│           ├── repos.go    # Repository initialization
+│           ├── services.go # Service initialization
+│           └── README.md   # Wire package documentation
+├── data/                   # Data directory (for databases, etc.)
+├── docs/                   # Documentation
+│   ├── ARCHITECTURE.md     # Architecture documentation
+│   ├── IMPLEMENTATION_ROADMAP.md
+│   ├── requirements.md
+│   └── morefeats.md
+├── internal/
+│   ├── modules/            # Business modules (hexagonal architecture)
+│   │   ├── auth/          # Authentication & sessions
+│   │   │   ├── adapters/  # HTTP handlers, SQLite repositories
+│   │   │   ├── application/# Business logic orchestration
+│   │   │   ├── domain/    # Pure business logic
+│   │   │   └── ports/     # Interface definitions
+│   │   ├── user/          # User management & roles
+│   │   │   ├── adapters/
+│   │   │   ├── application/
+│   │   │   ├── domain/
+│   │   │   └── ports/
+│   │   ├── post/          # Posts & categories
+│   │   │   ├── adapters/
+│   │   │   ├── application/
+│   │   │   ├── domain/
+│   │   │   └── ports/
+│   │   ├── comment/       # Comments
+│   │   │   ├── adapters/
+│   │   │   ├── application/
+│   │   │   ├── domain/
+│   │   │   └── ports/
+│   │   ├── reaction/      # Likes & dislikes
+│   │   │   ├── adapters/
+│   │   │   ├── application/
+│   │   │   ├── domain/
+│   │   │   └── ports/
+│   │   ├── moderation/    # [OPTIONAL] Forum moderation
+│   │   │   ├── adapters/
+│   │   │   ├── application/
+│   │   │   ├── domain/
+│   │   │   └── ports/
+│   │   └── notification/  # [OPTIONAL] Notifications
+│   │       ├── adapters/
+│   │       ├── application/
+│   │       ├── domain/
+│   │       └── ports/
+│   └── platform/          # Shared infrastructure
+│       ├── config/        # Configuration management
+│       ├── database/      # SQLite connection & migrations
+│       ├── logger/        # Structured logging
+│       ├── httpserver/    # HTTP server & middleware
+│       ├── errors/        # Error handling
+│       └── validator/     # Input validation
+├── migrations/            # Database migrations
+├── static/                # Static assets
+├── templates/             # HTML templates
+├── tests/                 # Unit and integration tests
+└── scripts/               # Utility scripts
+```
 
 ## Configuration
 
-All config in `internal/platform/config/config.go` uses structs, loaded from environment variables with defaults. No external config libraries (e.g., no viper). Configuration includes:
-- Server (ports, timeouts, TLS)
-- Database (path, connection pooling)
-- Session (duration, cookie settings)
-- Security (rate limiting, TLS certs)
-- Upload (max size, allowed types)
+Environment variables with sane defaults:
 
-## Logging
+```env
+# Server
+PORT=8080
+TLS_PORT=8443
+ENVIRONMENT=development
 
-Structured logger in `internal/platform/logger/` with levels: Debug, Info, Warn, Error. Usage:
-```go
-lgr.Info("Starting service", logger.String("module", "auth"))
-lgr.Error("Failed operation", logger.Error(err))
+# Database
+DB_PATH=./forum.db
+
+# Session
+SESSION_SECRET=your-secret-key-here
+SESSION_DURATION=24h
+
+# Rate Limiting
+RATE_LIMIT_REQUESTS=100
+RATE_LIMIT_WINDOW=1m
+
+# File Upload
+MAX_UPLOAD_SIZE=20971520  # 20MB
+UPLOAD_DIR=./static/uploads
 ```
 
-## HTTP Server & Middleware
+## Dependencies
 
-Custom HTTP server wrapper (`internal/platform/httpserver/`) around standard library `http.ServeMux`. Global middleware registered before routes:
-1. Recovery (panic handling)
-2. Logger
-3. CORS
-4. RateLimit
+- **Database**: [mattn/go-sqlite3](https://github.com/mattn/go-sqlite3)
+- **Password Hashing**: [golang.org/x/crypto/bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt)
+- **UUID**: [gofrs/uuid/v5](https://github.com/gofrs/uuid)
 
-Routes registered per-module via `handler.RegisterRoutes(router)` pattern.
+## Testing
 
-**HTTP Status Codes:**
-- 200 OK: Successful GET requests
-- 201 Created: Successful POST (create user, post, comment)
-- 204 No Content: Successful DELETE
-- 400 Bad Request: Invalid input, empty required fields
-- 401 Unauthorized: Missing/invalid session
-- 403 Forbidden: Insufficient permissions
-- 404 Not Found: Resource doesn't exist
-- 409 Conflict: Duplicate email/username
-- 413 Payload Too Large: Image > 20MB
-- 429 Too Many Requests: Rate limit exceeded
-- 500 Internal Server Error: Unexpected errors
+### Run All Tests
 
-**Error Handling:**
-- Always return appropriate HTTP status codes
-- Return JSON error responses with `{error: "message"}` format
-- Log all 500 errors with full context
-- Never expose internal errors to clients
-
-## Testing Strategy
-
-- **Unit tests**: `tests/unit/` - Test business logic in isolation
-- **Integration tests**: `tests/integration/` - Test full request/response cycles
-- **Repository tests**: Test against real SQLite database (or in-memory)
-
-**TDD Workflow:**
 ```bash
-# 1. Write failing test
-go test ./internal/modules/auth/... -run TestRegister
-# 2. Implement feature
-# 3. Verify test passes
-go test ./internal/modules/auth/... -run TestRegister
-# 4. Refactor and ensure tests still pass
+go test ./...
 ```
 
-**Test Coverage Requirements:**
-- Domain logic: Unit tests for all business rules
-- Application services: Test all use cases with mocked repositories
-- HTTP handlers: Integration tests simulating real requests
-- Repositories: Test actual database operations
-- Audit compliance: Integration tests covering every `.github/audit.md` scenario
+### Run With Coverage
 
-Run tests: `go test ./...`  
-Coverage report: `go test -cover ./...`
-
-## Build & Run
-
-**Local development:**
 ```bash
-go run cmd/forum/main.go
+go test -cover ./...
+go test -coverprofile=coverage.out ./...
+go tool cover -html=coverage.out
 ```
 
-**Docker build** (multi-stage):
-```bash
-docker build -t forum .
-docker-compose up
-```
+## Core Principles
 
-**Important**: Build requires CGO for SQLite: `CGO_ENABLED=1`
+### Go Philosophy
+- **Simplicity**: Straightforward solutions over clever tricks
+- **Readability**: Code clarity over brevity
+- **Explicitness**: No hidden magic or implicit behavior
+- **Minimalism**: Minimal dependencies and abstractions
+- **Composition**: Build complexity through composition
 
-## Key Files to Reference
+### SOLID + KISS
+- Single Responsibility: One reason to change per component
+- Interface Segregation: Small, focused interfaces
+- Dependency Inversion: Depend on abstractions
+- **Keep It Simple**: Simplest solution that works
 
-- **Main entry point**: `cmd/forum/main.go` - Minimal lifecycle management
-- **Wire package**: `cmd/forum/wire/` - Complete DI setup and component wiring
-- **Architecture docs**: `docs/ARCHITECTURE.md` - Full design rationale with dependency rules
-- **Implementation status**: `docs/IMPLEMENTATION_ROADMAP.md` - TODO tracking with phase breakdown
-- **Module example**: `internal/modules/auth/` - Reference implementation with all 4 layers
-- **Migration example**: `migrations/001_auth_create_sessions.sql` - Shows Up/Down markers
-- **Audit spec**: `.github/audit.md` - Authoritative test scenarios (DO NOT modify)
-- **Requirements**: `.github/requirements.md` - Core feature requirements
-- **Additional features**: `.github/morefeats.md` - Optional feature specifications
+## API Endpoints
 
-## Go Module
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login
+- `POST /api/auth/logout` - Logout
+- `GET /api/auth/session` - Get current session
 
-- **Module path**: `forum` (import as `forum/internal/...`)
-- **Go version**: 1.25
-- **Dependencies**: Minimal - only uuid, sqlite3 driver, bcrypt
+### Posts
+- `POST /api/posts` - Create post
+- `GET /api/posts` - List posts (with filters)
+- `GET /api/posts/:id` - Get post by ID
+- `PUT /api/posts/:id` - Update post
+- `DELETE /api/posts/:id` - Delete post
 
-## Development Workflow
+### Comments
+- `POST /api/posts/:id/comments` - Add comment
+- `GET /api/posts/:id/comments` - List comments
+- `PUT /comments/:id` - Update comment
+- `DELETE /comments/:id` - Delete comment
 
-1. When adding new features, follow the module structure exactly
-2. Start with domain entities and errors
-3. Define ports (interfaces) before implementations
-4. Implement application service, then adapters
-5. Update migrations if database changes needed
-6. Wire new components in `cmd/forum/wire/`
-7. Update `IMPLEMENTATION_ROADMAP.md` with progress
+### Reactions
+- `POST /api/reactions` - Add/toggle reaction
+- `DELETE /api/reactions/:id` - Remove reaction
+- `GET /api/posts/:id/reactions` - Get reaction counts
+- `GET /api/comments/:id/reactions` - Get reaction counts
 
-**Example workflow for adding a new feature:**
-```text
-# 1. Add domain entity
-# Edit: internal/modules/post/domain/post.go
-# 2. Add domain errors
-# Edit: internal/modules/post/domain/errors.go
-# 3. Define service port (interface)
-# Edit: internal/modules/post/ports/service.go
-# 4. Define repository port (interface)
-# Edit: internal/modules/post/ports/repository.go
-# 5. Implement application service
-# Edit: internal/modules/post/application/service.go
-# 6. Implement SQLite repository
-# Edit: internal/modules/post/adapters/sqlite_repository.go
-# 7. Implement HTTP handler
-# Edit: internal/modules/post/adapters/http_handler.go
-# 8. Wire in wire package
-# Edit: cmd/forum/wire/repos.go (add repository)
-# Edit: cmd/forum/wire/services.go (add service)
-# Edit: cmd/forum/wire/handlers.go (add handler)
-# Edit: cmd/forum/wire/app.go (register routes)
-```
+## Development Conventions
 
-## Common Pitfalls to Avoid
-
-- ❌ Don't add subdirectories to `adapters/` - keep it flat
-- ❌ Don't skip port/adapter type annotations in file headers
-- ❌ Don't import domain from adapters - only from application layer
-- ❌ Don't use external frameworks unnecessarily - prefer standard library
-- ❌ Don't forget to mark optional features with `[OPTIONAL FEATURE]` comments
-- ❌ Don't hard-code configuration - use the config system
-- ❌ Don't modify `docs/requirements.md` or `docs/morefeats.md` - they're the authoritative specs
-
-## Code Style
-
-- Follow Go idioms: simplicity, readability, explicitness
-- Apply SOLID + KISS principles to every component
-- Use standard library over external dependencies where reasonable
-- Prefer composition over inheritance
+### Code Style
+- Follow [Effective Go](https://go.dev/doc/effective_go)
+- Use `gofmt` for formatting
+- Run `golangci-lint` before committing
+- Write clear commit messages
 - Keep functions small and focused
-- Use context.Context for cancellation and request-scoped values
-- Use meaningful variable names, avoid abbreviations unless conventional
 
-## Workflow Conventions
+### Dependency Rules
+- **domain** layer: Can import only standard library
+- **ports** layer: Can import domain only
+- **application** layer: Can import domain, ports
+- **adapters** layer: Can import domain, ports, platform
 
-**Test-Driven Development (TDD):**
-1. Write tests first, see them fail
-2. Implement minimal code to pass tests
-3. Refactor while keeping tests green
-4. Commit after each complete feature
+### Module Communication
+Modules communicate via service interfaces only:
 
-**Development Cycle:**
-- Follow idiomatic Go patterns - consistency is critical
-- Check `docs/IMPLEMENTATION_ROADMAP.md` for current progress
-- Update roadmap checkboxes as you complete tasks
-- Keep commits scoped to specific checklist items
-- Update README.md if endpoints or Docker usage changes
+```go
+// ✅ GOOD: Import service interface
+import "forum/internal/modules/user/ports"
 
-**Audit Requirements:**
-- **DO NOT modify** `.github/audit.md` - it's the authoritative test specification
-- All audit questions must be covered by integration/e2e tests in `tests/integration/`
-- Test every scenario described in `audit.md` including edge cases
-- Project is only complete when all audit requirements pass
+type PostService struct {
+    userService ports.UserService
+}
+```
 
-**Git Practices:**
-- Commit frequently with descriptive messages
-- Format: `[module] Brief description` (e.g., `[auth] Implement session validation`)
-- One feature/fix per commit when possible
+### Error Handling
+Two-layer system:
+- **Domain Errors**: Simple error declarations in domain layer
+- **Platform Errors**: Structured errors with HTTP status mapping in platform layer

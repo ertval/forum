@@ -1,11 +1,12 @@
-package main
+package unit
 
 import (
 	"fmt"
+	"testing"
 	"time"
 )
 
-func main() {
+func TestTimestampFormat(t *testing.T) {
 	// Current format with nanoseconds
 	withNanos := time.Now().Format(time.RFC3339Nano)
 

@@ -33,10 +33,10 @@ func NewAPIHandler(services APIServiceContainer, cfg *config.Config) *APIHandler
 
 // RegisterRoutes registers all authentication API routes with the router.
 func (h *APIHandler) RegisterRoutes(router *http.ServeMux) {
-	router.HandleFunc("POST /auth/register", h.Register)
-	router.HandleFunc("POST /auth/login", h.Login)
-	router.HandleFunc("POST /auth/logout", h.Logout)
-	router.HandleFunc("GET /auth/session", h.GetSession)
+	router.HandleFunc("POST /api/auth/register", h.Register)
+	router.HandleFunc("POST /api/auth/login", h.Login)
+	router.HandleFunc("POST /api/auth/logout", h.Logout)
+	router.HandleFunc("GET /api/auth/session", h.GetSession)
 }
 
 // Register handles user registration API requests.

@@ -1,0 +1,606 @@
+/* Modern Page-Specific Styles for Forum Application with Pastel Colors */
+
+/* Home Page Layout */
+.home {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+/* Filters Sidebar */
+.filters {
+    background: var(--surface);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 100px;
+    border: 1px solid var(--border-color);
+    background: linear-gradient(45deg, #f0f7ff, #f8f9fa);
+    background-color: var(--surface);
+}
+
+.filters h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filters h2::before {
+    content: "🔍";
+    font-size: 1.25rem;
+}
+
+.filter-group {
+    margin-bottom: 1.25rem;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.filter-group select {
+    width: 100%;
+    padding: 0.625rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background-color: var(--surface);
+    color: var(--text-primary);
+}
+
+.filter-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(167, 197, 235, 0.3);
+}
+
+.filter-group input[type="checkbox"] {
+    margin-right: 0.5rem;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.filter-group label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.2s ease;
+    background: rgba(184, 224, 210, 0.1);
+    border: 1px solid var(--border-color);
+}
+
+.filter-group label:has(input[type="checkbox"]):hover {
+    background: rgba(167, 197, 235, 0.2);
+    border-color: var(--primary-color);
+}
+
+.filters button {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* Posts Section */
+.posts {
+    min-height: 400px;
+}
+
+.posts h2 {
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.posts h2::before {
+    content: "📝";
+    font-size: 1.75rem;
+}
+
+/* Post Cards */
+.post-card {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+    background: linear-gradient(45deg, #fdfdfd, #f9f7f7);
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-color);
+    background: linear-gradient(45deg, #f8faff, #f0f7ff);
+}
+
+.post-header h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.post-header h3 a {
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.post-header h3 a:hover {
+    color: var(--primary-color);
+}
+
+.post-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    align-items: center;
+}
+
+.post-meta .author {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.post-meta .date {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.post-meta .date::before {
+    content: "📅";
+}
+
+.post-image {
+    margin: 1rem 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.post-image img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.post-content p {
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+}
+
+.post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--border-color);
+}
+
+.categories {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.category-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.875rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: var(--text-primary);
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.category-tag:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: scale(1.05);
+}
+
+.post-actions {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.95rem;
+    align-items: center;
+}
+
+.post-actions span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.likes::before { content: "👍"; }
+.dislikes::before { content: "👎"; }
+.comments::before { content: "💬"; }
+
+.no-posts {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 2px dashed var(--border-color);
+    background: linear-gradient(135deg, #f8f9fa, #f0f7ff);
+}
+
+.no-posts::before {
+    content: "📭";
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+/* Post Detail View */
+.post-view {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.post-detail {
+    background: var(--surface);
+    padding: 2.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+    background: linear-gradient(45deg, #fdfdfd, #f9f7f7);
+}
+
+.post-detail .post-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.post-detail h1 {
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.post-detail .post-meta {
+    font-size: 0.95rem;
+}
+
+.post-detail .post-content {
+    margin: 2rem 0;
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+}
+
+.post-categories {
+    margin: 1.5rem 0;
+}
+
+.post-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+    border-top: 2px solid var(--border-color);
+}
+
+.reactions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.reaction-btn {
+    background: var(--surface);
+    border: 2px solid var(--border-color);
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.reaction-btn:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+.reaction-btn.like:hover {
+    background: linear-gradient(135deg, #d4f0e9 0%, #b8e0d2 100%);
+    color: var(--text-primary);
+}
+
+.reaction-btn.dislike:hover {
+    background: linear-gradient(135deg, #f5d2d6 0%, #e6b5bc 100%);
+    color: var(--text-primary);
+}
+
+/* Post Forms */
+.post-create,
+.post-edit {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.post-create h2,
+.post-edit h2 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.post-form {
+    background: var(--surface);
+    padding: 2.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+    background: linear-gradient(45deg, #fdfdfd, #f9f7f7);
+}
+
+.form-hint {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 0.375rem;
+}
+
+.category-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background: rgba(184, 224, 210, 0.1);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.checkbox-label:hover {
+    border-color: var(--primary-color);
+    background: rgba(167, 197, 235, 0.1);
+}
+
+.checkbox-label input[type="checkbox"]:checked + * {
+    color: var(--primary-color);
+    font-weight: 600;
+    background: rgba(167, 197, 235, 0.2);
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.current-categories {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+}
+
+/* Comments Section */
+.comments-section {
+    background: var(--surface);
+    padding: 2.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+    background: linear-gradient(45deg, #fdfdfd, #f9f7f7);
+}
+
+.comments-section h2 {
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.comments-section h2::before {
+    content: "💭";
+}
+
+.comment-form {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.comment-form textarea {
+    resize: vertical;
+    min-height: 100px;
+    background: var(--surface);
+}
+
+.comment {
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    background: rgba(184, 224, 210, 0.1);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--primary-color);
+    transition: all 0.2s ease;
+}
+
+.comment:hover {
+    background: rgba(167, 197, 235, 0.2);
+    transform: translateX(4px);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.comment-header strong {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.comment-date {
+    color: var(--text-secondary);
+}
+
+.comment-content p {
+    margin: 0.75rem 0;
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.login-prompt,
+.no-comments {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-secondary);
+    background: rgba(184, 224, 210, 0.1);
+    border-radius: var(--radius-sm);
+    border: 2px dashed var(--border-color);
+}
+
+/* Enhanced visual elements */
+.tag {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: var(--primary-color);
+    color: var(--text-primary);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0.25rem;
+}
+
+.stat-card {
+    background: var(--surface);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: var(--primary-color);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    display: block;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .home {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        position: static;
+        margin-bottom: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .post-card {
+        padding: 1.25rem;
+    }
+
+    .post-detail {
+        padding: 1.5rem;
+    }
+
+    .post-detail h1 {
+        font-size: 1.75rem;
+    }
+
+    .post-footer,
+    .post-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .category-checkboxes {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions button,
+    .form-actions a {
+        width: 100%;
+        text-align: center;
+    }
+}

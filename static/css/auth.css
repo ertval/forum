@@ -1,4 +1,4 @@
-/* Authentication Page Styles */
+/* Authentication Page Styles with Pastel Colors */
 
 .auth-container {
     display: flex;
@@ -6,22 +6,26 @@
     align-items: center;
     min-height: calc(100vh - 200px);
     padding: 2rem 0;
+    background: linear-gradient(135deg, #f0f7ff 0%, #f8f9fa 100%);
 }
 
 .auth-form {
-    background: white;
+    background: var(--surface);
     padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
     width: 100%;
     max-width: 400px;
+    border: 1px solid var(--border-color);
+    background: linear-gradient(45deg, #fdfdfd, #f9f7f7);
 }
 
 .auth-form h2 {
     text-align: center;
     margin-bottom: 1.5rem;
-    color: #2c3e50;
+    color: var(--text-primary);
     font-size: 1.5rem;
+    font-weight: 700;
 }
 
 .auth-form button {
@@ -31,16 +35,31 @@
 .auth-link {
     text-align: center;
     margin-top: 1rem;
-    color: #555;
+    color: var(--text-secondary);
 }
 
 .auth-link a {
-    color: #3498db;
+    color: var(--primary-color);
     text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
 }
 
 .auth-link a:hover {
-    text-decoration: underline;
+    background: rgba(167, 197, 235, 0.2);
+    color: var(--primary-hover);
+    text-decoration: none;
+}
+
+.auth-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2.5rem;
+    margin: 1rem;
+    border: 1px solid var(--border-color);
+    background: linear-gradient(45deg, #fdfdfd, #f9f7f7);
 }
 
 /* Responsive Design for Auth Pages */
