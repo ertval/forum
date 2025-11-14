@@ -40,7 +40,6 @@ func initHandlers(services *ServiceContainer, cfg *config.Config) *Handlers {
 	// Parse templates with proper associations
 	// Load base template first
 	templates := template.Must(template.New("").ParseFiles(
-		"templates/base.html",
 		"templates/home.html",
 		"templates/login.html",
 		"templates/register.html",

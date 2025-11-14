@@ -8,6 +8,14 @@
     align-items: start;
 }
 
+/* Ensure grid layout applies when combined with the shared `.container` class */
+.container.home {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
 /* Filters Sidebar */
 .filters {
     background: var(--surface);
