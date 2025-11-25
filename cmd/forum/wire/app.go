@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"forum/internal/platform/config"
 	"forum/internal/platform/database"
+	"forum/migrations"
+	"context"
 	"forum/internal/platform/health"
 	"forum/internal/platform/httpserver"
 	"forum/internal/platform/logger"
@@ -84,8 +86,8 @@ func initDatabase(cfg *config.Config, lgr *logger.Logger) (*database.Connection,
 	}
 
 	lgr.Info("Running database migrations")
-	migrator := database.NewMigrator(dbConn)
-	if err := migrator.Migrate(cfg.Database.MigrationsDir); err != nil {
+	migrator := database.NewMigrator(dbConn, migrations.FS())
+	if err := migrator.Migrate(context.Background()); err != nil {
 		dbConn.Close()
 		return nil, fmt.Errorf("failed to run migrations: %w", err)
 	}
