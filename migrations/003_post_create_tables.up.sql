@@ -1,8 +1,3 @@
--- Migration: Create posts and categories tables
--- Module: post
--- Version: 003
-
--- +migrate Up
 CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT UNIQUE NOT NULL,
@@ -37,12 +32,3 @@ CREATE INDEX idx_posts_author ON posts(author_id);
 CREATE INDEX idx_posts_created_at ON posts(created_at DESC);
 CREATE INDEX idx_post_categories_category ON post_categories(category_id);
 
--- +migrate Down
-DROP INDEX IF EXISTS idx_post_categories_category;
-DROP INDEX IF EXISTS idx_posts_created_at;
-DROP INDEX IF EXISTS idx_posts_author;
-DROP INDEX IF EXISTS idx_posts_public_id;
-DROP INDEX IF EXISTS idx_categories_public_id;
-DROP TABLE IF EXISTS post_categories;
-DROP TABLE IF EXISTS posts;
-DROP TABLE IF EXISTS categories;

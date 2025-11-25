@@ -1,8 +1,3 @@
--- Migration: Create sessions table
--- Module: auth
--- Version: 001
-
--- +migrate Up
 CREATE TABLE IF NOT EXISTS sessions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT UNIQUE NOT NULL,
@@ -20,9 +15,3 @@ CREATE INDEX idx_sessions_token ON sessions(token);
 CREATE INDEX idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
 
--- +migrate Down
-DROP INDEX IF EXISTS idx_sessions_expires_at;
-DROP INDEX IF EXISTS idx_sessions_user_id;
-DROP INDEX IF EXISTS idx_sessions_token;
-DROP INDEX IF EXISTS idx_sessions_public_id;
-DROP TABLE IF EXISTS sessions;

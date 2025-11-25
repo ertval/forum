@@ -1,12 +1,13 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log"
-	"strings"
 
 	"forum/internal/platform/database"
+	"forum/migrations"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -19,22 +20,13 @@ func main() {
 	}
 	defer conn.Close()
 
-	migrator := database.NewMigrator(conn)
-	if err := migrator.Migrate("./migrations"); err != nil {
-		// Handle common harmless cases (column already exists, etc.)
-		if strings.Contains(err.Error(), "duplicate column name") || strings.Contains(err.Error(), "already exists") {
-			fmt.Println("migration reported a harmless 'already exists' error; recording migration as applied")
-			// Try to record the migration manually. We assume the migration file we added is 008.
-			if _, execErr := conn.DB().Exec("INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, datetime('now'))", 8, "008_user_add_password_hash.sql"); execErr != nil {
-				log.Fatalf("failed to record migration as applied: %v (original error: %v)", execErr, err)
-			}
-			fmt.Println("✅ Migration recorded as applied")
-		} else {
-			log.Fatalf("migrate failed: %v", err)
-		}
-	} else {
-		fmt.Println("✅ Migrations applied")
+	ctx := context.Background()
+	migrator := database.NewMigrator(conn, migrations.FS())
+	if err := migrator.Migrate(ctx); err != nil {
+		log.Fatalf("migrate failed: %v", err)
 	}
+
+	fmt.Println("✅ Migrations applied")
 
 	// Verify `users` table columns
 	rows, err := conn.DB().Query("PRAGMA table_info(users);")

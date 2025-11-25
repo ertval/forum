@@ -6,7 +6,7 @@ A modular monolith web forum built with Go, following **Hexagonal Architecture**
 
 **Current status**: Active development — core features implemented; additional modules scaffolded. The repository contains a complete `auth` module (registration, login, sessions) and a mature `post`/`category` implementation with unit and integration tests (see `tests/unit` and `tests/integration`). Several optional modules (`comment`, `reaction`, `moderation`, `notification`, and parts of `user`) are scaffolded and include domain/ports/application/adapters directories, but many contain `// TODO:` markers in `application` packages indicating remaining business logic to implement. See `docs/IMPLEMENTATION_ROADMAP.md` for priorities and remaining work.
 
-**Migrations**: The project includes SQL migrations in the `migrations/` directory. Migrations run automatically on startup via `database.Migrator` in `cmd/forum/wire/app.go`. Migration files use `-- +migrate Up`/`-- +migrate Down` markers for forward/backward migrations.
+**Migrations**: The project uses an industry-standard migration system in the `migrations/` directory. Migrations are embedded into the binary using `go:embed`, run automatically on startup via `database.Migrator`, and use separate `.up.sql` and `.down.sql` files for forward/backward migrations. See [MIGRATION_SYSTEM.md](./MIGRATION_SYSTEM.md) for full documentation.
 
 ## Core Principles
 
@@ -254,17 +254,42 @@ Simple, embedded, single-file database. Perfect for this use case.
 
 ### Migrations
 
-Sequential numbered SQL files in `migrations/`:
+The project uses an **industry-standard migration system** with the following features:
 
+**Architecture**:
+- Separate `.up.sql` and `.down.sql` files for each migration
+- Embedded into binary using `go:embed` (no runtime file dependencies)
+- Transaction-wrapped execution (with SQLite DDL awareness)
+- SHA256 checksums to detect file modifications
+- Migration locking to prevent concurrent execution
+- Complete version tracking
+
+**File Structure**:
 ```
-001_auth_create_sessions.sql
-002_user_create_users.sql
-003_post_create_tables.sql
-004_comment_create_comments.sql
-005_reaction_create_reactions.sql
+migrations/
+├── embed.go                           # go:embed *.sql
+├── 001_auth_create_sessions.up.sql    # Forward migration
+├── 001_auth_create_sessions.down.sql  # Rollback migration
+├── 002_user_create_users.up.sql      # Forward migration
+├── 002_user_create_users.down.sql    # Rollback migration
+└── ...
 ```
 
-Each migration has `-- +migrate Up` and `-- +migrate Down` sections.
+**Naming Convention**: `NNN_module_description.{up|down}.sql`
+
+**Features**:
+- ✅ Embedded in binary (deployments include all migrations)
+- ✅ Runs automatically on application startup
+- ✅ Transaction-wrapped (atomic migrations, auto-rollback on failure)
+- ✅ Checksum verification (detects modified migrations)
+- ✅ Migration locking (prevents concurrent runs)
+- ✅ Rollback support (via `.down.sql` files)
+- ✅ Version tracking (complete migration history)
+
+**Documentation**:
+- Full guide: `docs/MIGRATION_SYSTEM.md`
+- Quick reference: `migrations/MIGRATIONS_GUIDE.md`
+- Templates: `migrations/template/`
 
 ### Key Patterns
 

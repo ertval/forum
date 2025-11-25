@@ -1,8 +1,3 @@
--- Migration: Create comments table
--- Module: comment
--- Version: 004
-
--- +migrate Up
 CREATE TABLE IF NOT EXISTS comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT UNIQUE NOT NULL,
@@ -20,9 +15,3 @@ CREATE INDEX idx_comments_post ON comments(post_id);
 CREATE INDEX idx_comments_author ON comments(author_id);
 CREATE INDEX idx_comments_created_at ON comments(created_at DESC);
 
--- +migrate Down
-DROP INDEX IF EXISTS idx_comments_created_at;
-DROP INDEX IF EXISTS idx_comments_author;
-DROP INDEX IF EXISTS idx_comments_post;
-DROP INDEX IF EXISTS idx_comments_public_id;
-DROP TABLE IF EXISTS comments;

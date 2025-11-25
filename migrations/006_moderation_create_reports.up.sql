@@ -1,8 +1,3 @@
--- Migration: Create reports table
--- Module: moderation
--- Version: 006
-
--- +migrate Up
 CREATE TABLE IF NOT EXISTS reports (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT UNIQUE NOT NULL,
@@ -24,9 +19,3 @@ CREATE INDEX idx_reports_status ON reports(status);
 CREATE INDEX idx_reports_target ON reports(target_id, target_type);
 CREATE INDEX idx_reports_moderator ON reports(moderator_id);
 
--- +migrate Down
-DROP INDEX IF EXISTS idx_reports_moderator;
-DROP INDEX IF EXISTS idx_reports_target;
-DROP INDEX IF EXISTS idx_reports_status;
-DROP INDEX IF EXISTS idx_reports_public_id;
-DROP TABLE IF EXISTS reports;
