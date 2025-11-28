@@ -1,0 +1,106 @@
+=== RUN   TestCommentCreationAndRetrieval
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:23 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:23 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:23 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:23 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:36:23 Cleaning up application resources
+--- PASS: TestCommentCreationAndRetrieval (0.13s)
+=== RUN   TestEmptyCommentValidation
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:23 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:23 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:23 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:23 Application initialization complete
+=== RUN   TestEmptyCommentValidation/empty_string
+[31m[ERROR][0m 2025-11-28T14:36:23 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:82: Expected 400 for 'empty string', got 401: {"error":"Authentication required"}
+=== RUN   TestEmptyCommentValidation/whitespace_only
+[31m[ERROR][0m 2025-11-28T14:36:23 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:82: Expected 400 for 'whitespace only', got 401: {"error":"Authentication required"}
+=== RUN   TestEmptyCommentValidation/valid_content
+[31m[ERROR][0m 2025-11-28T14:36:23 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:86: Expected 201 for valid content, got 401: {"error":"Authentication required"}
+[32m[INFO][0m 2025-11-28T14:36:23 Cleaning up application resources
+--- FAIL: TestEmptyCommentValidation (0.09s)
+    --- FAIL: TestEmptyCommentValidation/empty_string (0.00s)
+    --- FAIL: TestEmptyCommentValidation/whitespace_only (0.00s)
+    --- FAIL: TestEmptyCommentValidation/valid_content (0.00s)
+=== RUN   TestListCommentsForPost
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:23 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:23 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:23 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:23 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:36:23 Cleaning up application resources
+--- PASS: TestListCommentsForPost (0.11s)
+=== RUN   TestCommentUpdateAndOwnership
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:23 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:23 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:23 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:23 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:36:23 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:167: Expected 403 when non-owner updates comment, got 401: {"error":"Authentication required"}
+[32m[INFO][0m 2025-11-28T14:36:23 Cleaning up application resources
+--- FAIL: TestCommentUpdateAndOwnership (0.18s)
+=== RUN   TestCommentDeletion
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:23 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:23 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:23 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:23 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:36:23 [31mhttp.error[0m error:[31mNot authorized to delete this comment[0m status:[33m403[0m
+    comment_test.go:196: User1 Session: 40fd81d9-9bdb-446e-bf88-ec19e7c06db7
+    comment_test.go:197: User2 Session: aa6c0d0e-efe5-467d-b827-9741bcf0eec5
+[31m[ERROR][0m 2025-11-28T14:36:23 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:207: Expected 200 when owner deletes comment, got 401: {"error":"Authentication required"}
+[32m[INFO][0m 2025-11-28T14:36:23 Cleaning up application resources
+--- FAIL: TestCommentDeletion (0.17s)
+=== RUN   TestCommentInDatabase
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:23 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:23 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:23 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:23 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:23 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:36:24 Cleaning up application resources
+--- PASS: TestCommentInDatabase (0.10s)
+=== RUN   TestUnauthorizedCommentCreation
+[32m[INFO][0m 2025-11-28T14:36:24 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:24 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:24 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:24 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:24 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:24 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:36:24 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+[32m[INFO][0m 2025-11-28T14:36:24 Cleaning up application resources
+--- PASS: TestUnauthorizedCommentCreation (0.10s)
+=== RUN   TestCommentContentLengthValidation
+[32m[INFO][0m 2025-11-28T14:36:24 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:24 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:24 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:24 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:24 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:24 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:36:24 [31mhttp.error[0m error:[31mcomment content exceeds maximum length[0m status:[33m400[0m
+[32m[INFO][0m 2025-11-28T14:36:24 Cleaning up application resources
+--- PASS: TestCommentContentLengthValidation (0.09s)
+=== RUN   TestCommentOnNonExistentPost
+[32m[INFO][0m 2025-11-28T14:36:24 Initializing application components
+[32m[INFO][0m 2025-11-28T14:36:24 Connecting to database
+[32m[INFO][0m 2025-11-28T14:36:24 Running database migrations
+[32m[INFO][0m 2025-11-28T14:36:24 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:36:24 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:36:24 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:36:24 [31mhttp.error[0m error:[31mFailed to create comment[0m status:[31m500[0m
+[32m[INFO][0m 2025-11-28T14:36:24 Cleaning up application resources
+--- PASS: TestCommentOnNonExistentPost (0.11s)
+FAIL
+FAIL	command-line-arguments	1.098s
+FAIL

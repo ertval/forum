@@ -1,0 +1,224 @@
+=== RUN   TestAuthModule_NoInternalIDExposure
+=== RUN   TestAuthModule_NoInternalIDExposure/Register_creates_user_with_PublicID
+=== RUN   TestAuthModule_NoInternalIDExposure/Login_and_ValidateSession_work_correctly
+=== RUN   TestAuthModule_NoInternalIDExposure/Handlers_must_use_PublicID_for_API_responses
+    auth_id_exposure_test.go:203: ✅ Auth module correctly uses PublicID: 68e1cbb7-a770-4a67-b9fa-57cb9d4025cb (internal ID: 3)
+--- PASS: TestAuthModule_NoInternalIDExposure (0.36s)
+    --- PASS: TestAuthModule_NoInternalIDExposure/Register_creates_user_with_PublicID (0.11s)
+    --- PASS: TestAuthModule_NoInternalIDExposure/Login_and_ValidateSession_work_correctly (0.17s)
+    --- PASS: TestAuthModule_NoInternalIDExposure/Handlers_must_use_PublicID_for_API_responses (0.08s)
+=== RUN   TestAuthIntegration
+=== RUN   TestAuthIntegration/Register_and_Login_User
+=== RUN   TestAuthIntegration/Registration_Validation
+=== RUN   TestAuthIntegration/Session_Management
+--- PASS: TestAuthIntegration (0.45s)
+    --- PASS: TestAuthIntegration/Register_and_Login_User (0.26s)
+    --- PASS: TestAuthIntegration/Registration_Validation (0.10s)
+    --- PASS: TestAuthIntegration/Session_Management (0.08s)
+=== RUN   TestCommentCreationAndRetrieval
+[32m[INFO][0m 2025-11-28T14:38:38 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:38 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:38 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:38 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:38 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:38 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:38 Cleaning up application resources
+--- PASS: TestCommentCreationAndRetrieval (0.09s)
+=== RUN   TestEmptyCommentValidation
+[32m[INFO][0m 2025-11-28T14:38:38 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:38 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:38 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:38 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:38 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:38 Application initialization complete
+=== RUN   TestEmptyCommentValidation/empty_string
+[31m[ERROR][0m 2025-11-28T14:38:38 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:82: Expected 400 for 'empty string', got 401: {"error":"Authentication required"}
+=== RUN   TestEmptyCommentValidation/whitespace_only
+[31m[ERROR][0m 2025-11-28T14:38:38 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:82: Expected 400 for 'whitespace only', got 401: {"error":"Authentication required"}
+=== RUN   TestEmptyCommentValidation/valid_content
+[31m[ERROR][0m 2025-11-28T14:38:38 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+    comment_test.go:86: Expected 201 for valid content, got 401: {"error":"Authentication required"}
+[32m[INFO][0m 2025-11-28T14:38:38 Cleaning up application resources
+--- FAIL: TestEmptyCommentValidation (0.09s)
+    --- FAIL: TestEmptyCommentValidation/empty_string (0.00s)
+    --- FAIL: TestEmptyCommentValidation/whitespace_only (0.00s)
+    --- FAIL: TestEmptyCommentValidation/valid_content (0.00s)
+=== RUN   TestListCommentsForPost
+[32m[INFO][0m 2025-11-28T14:38:38 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:38 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:38 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:38 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:38 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:38 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestListCommentsForPost (0.09s)
+=== RUN   TestCommentUpdateAndOwnership
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:39 [31mhttp.error[0m error:[31mNot authorized to edit this comment[0m status:[33m403[0m
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestCommentUpdateAndOwnership (0.24s)
+=== RUN   TestCommentDeletion
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:39 [31mhttp.error[0m error:[31mNot authorized to delete this comment[0m status:[33m403[0m
+    comment_test.go:196: User1 Session: c921140e-928c-46b6-bf7e-f902a5810e23
+    comment_test.go:197: User2 Session: 98fc2322-83d9-44bd-8188-0a91ac5108aa
+    comment_test.go:211: User 1 successfully created check comment
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestCommentDeletion (0.26s)
+=== RUN   TestCommentInDatabase
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestCommentInDatabase (0.10s)
+=== RUN   TestUnauthorizedCommentCreation
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:39 [31mhttp.error[0m error:[31mAuthentication required[0m status:[33m401[0m
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestUnauthorizedCommentCreation (0.09s)
+=== RUN   TestCommentContentLengthValidation
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:39 [31mhttp.error[0m error:[31mcomment content exceeds maximum length[0m status:[33m400[0m
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestCommentContentLengthValidation (0.10s)
+=== RUN   TestCommentOnNonExistentPost
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:39 [31mhttp.error[0m error:[31mFailed to create comment[0m status:[31m500[0m
+[32m[INFO][0m 2025-11-28T14:38:39 Cleaning up application resources
+--- PASS: TestCommentOnNonExistentPost (0.10s)
+=== RUN   TestPublicIDExposure
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:39 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:39 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:39 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:39 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:39 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestPublicIDExposure (0.10s)
+=== RUN   TestTemplateIDExposure
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestTemplateIDExposure (0.11s)
+=== RUN   TestPostListIDs
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:40 [31mhttp.error[0m error:[31mFailed to retrieve posts[0m status:[31m500[0m
+    id_handling_test.go:147: Skipping posts list assertions due to server error: 500 - {"error":"Failed to retrieve posts"}
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- SKIP: TestPostListIDs (0.09s)
+=== RUN   TestUserModuleIDHandling
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+    id_handling_test.go:212: Skipping homepage assertion due to server error: 500 - Failed to parse templates
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- SKIP: TestUserModuleIDHandling (0.09s)
+=== RUN   TestRouteParameterHandling
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestRouteParameterHandling (0.09s)
+=== RUN   TestIntegration
+    integration_test.go:22: Integration tests will be implemented after core functionality
+--- PASS: TestIntegration (0.00s)
+=== RUN   TestPostCreationAndRetrieval
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestPostCreationAndRetrieval (0.09s)
+=== RUN   TestUnauthorizedPostCreation
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestUnauthorizedPostCreation (0.00s)
+=== RUN   TestEmptyPostValidation
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[31m[ERROR][0m 2025-11-28T14:38:40 [31mhttp.error[0m error:[31mpost title cannot be empty[0m status:[33m400[0m
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestEmptyPostValidation (0.10s)
+=== RUN   TestFormPostCreation
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing application components
+[32m[INFO][0m 2025-11-28T14:38:40 Connecting to database
+[32m[INFO][0m 2025-11-28T14:38:40 Running database migrations
+[32m[INFO][0m 2025-11-28T14:38:40 Initializing HTTP server
+[32m[INFO][0m 2025-11-28T14:38:40 Checking for static directory
+[32m[INFO][0m 2025-11-28T14:38:40 Application initialization complete
+[32m[INFO][0m 2025-11-28T14:38:40 Cleaning up application resources
+--- PASS: TestFormPostCreation (0.09s)
+=== RUN   TestUserCard_PostAndCommentCountsDisplay
+    user_card_test.go:25: Test needs refactoring to use service-level post/comment creation which triggers increment methods
+--- SKIP: TestUserCard_PostAndCommentCountsDisplay (0.00s)
+=== RUN   TestUserCard_HTMLRendering
+    user_card_test.go:251: Test needs refactoring to use service-level post/comment creation which triggers increment methods
+--- SKIP: TestUserCard_HTMLRendering (0.00s)
+=== RUN   TestUserStats_PostAndCommentCounts
+    user_stats_test.go:10: Test needs refactoring to use increment/decrement methods
+--- SKIP: TestUserStats_PostAndCommentCounts (0.00s)
+=== RUN   TestUserStats_EmptyStats
+    user_stats_test.go:16: Test needs refactoring to use cached User fields
+--- SKIP: TestUserStats_EmptyStats (0.00s)
+=== RUN   TestBuildCurrentUser_IntegrationWithStats
+    user_stats_test.go:22: Test needs refactoring to use cached User fields
+--- SKIP: TestBuildCurrentUser_IntegrationWithStats (0.00s)
+FAIL
+FAIL	forum/tests/integration	2.743s
+FAIL
