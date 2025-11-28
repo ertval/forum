@@ -114,17 +114,22 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to handle post reactions
     async function handlePostReaction(postId, reactionType) {
         try {
-            const response = await fetch(`/posts/${postId}/reactions`, {
+            const response = await fetch('/api/reactions', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ type: reactionType })
+                body: JSON.stringify({
+                    target_id: postId,
+                    target_type: 'post',
+                    type: reactionType
+                })
             });
 
             if (response.ok) {
+                const result = await response.json();
                 // Update the UI to reflect the new reaction count
-                location.reload(); // Simple approach; in a real app we'd update the UI dynamically
+                updateReactionCounts('post', result.target_id, result.like_count, result.dislike_count);
             } else {
                 const error = await response.json();
                 alert(error.error || `Failed to ${reactionType} post`);
@@ -138,17 +143,22 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to handle comment reactions
     async function handleCommentReaction(commentId, reactionType) {
         try {
-            const response = await fetch(`/comments/${commentId}/reactions`, {
+            const response = await fetch('/api/reactions', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ type: reactionType })
+                body: JSON.stringify({
+                    target_id: commentId,
+                    target_type: 'comment',
+                    type: reactionType
+                })
             });
 
             if (response.ok) {
+                const result = await response.json();
                 // Update the UI to reflect the new reaction count
-                location.reload(); // Simple approach; in a real app we'd update the UI dynamically
+                updateReactionCounts('comment', result.target_id, result.like_count, result.dislike_count);
             } else {
                 const error = await response.json();
                 alert(error.error || `Failed to ${reactionType} comment`);
@@ -156,6 +166,43 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (error) {
             console.error(`Comment reaction error (${reactionType}):`, error);
             alert(`An error occurred while ${reactionType}ing the comment`);
+        }
+    }
+
+    // Helper function to update reaction counts in the UI
+    function updateReactionCounts(targetType, targetId, likeCount, dislikeCount) {
+        if (targetType === 'post') {
+            // Update post reaction counts
+            const likeButton = document.querySelector(`.btn-like[data-post-id="${targetId}"]`);
+            const dislikeButton = document.querySelector(`.btn-dislike[data-post-id="${targetId}"]`);
+
+            if (likeButton) {
+                // Replace the number in parentheses with the new like count
+                const newText = likeButton.textContent.replace(/\(\d+\)\s*$/, `(${likeCount})`);
+                likeButton.textContent = newText;
+            }
+
+            if (dislikeButton) {
+                // Replace the number in parentheses with the new dislike count
+                const newText = dislikeButton.textContent.replace(/\(\d+\)\s*$/, `(${dislikeCount})`);
+                dislikeButton.textContent = newText;
+            }
+        } else if (targetType === 'comment') {
+            // Update comment reaction counts
+            const likeButton = document.querySelector(`.btn-like-comment[data-comment-id="${targetId}"]`);
+            const dislikeButton = document.querySelector(`.btn-dislike-comment[data-comment-id="${targetId}"]`);
+
+            if (likeButton) {
+                // Replace the number in parentheses with the new like count
+                const newText = likeButton.textContent.replace(/\(\d+\)\s*$/, `(${likeCount})`);
+                likeButton.textContent = newText;
+            }
+
+            if (dislikeButton) {
+                // Replace the number in parentheses with the new dislike count
+                const newText = dislikeButton.textContent.replace(/\(\d+\)\s*$/, `(${dislikeCount})`);
+                dislikeButton.textContent = newText;
+            }
         }
     }
 

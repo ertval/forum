@@ -29,9 +29,21 @@ type Reaction struct {
 }
 
 // IsValid checks if the reaction is valid.
-// TODO: Implement reaction validation.
 func (r *Reaction) IsValid() bool {
 	// Check target type is "post" or "comment"
+	if r.TargetType != "post" && r.TargetType != "comment" {
+		return false
+	}
+
 	// Check reaction type is "like" or "dislike"
-	return r.TargetType == "post" || r.TargetType == "comment"
+	if r.Type != ReactionLike && r.Type != ReactionDislike {
+		return false
+	}
+
+	// Check that required fields are not empty
+	if r.UserID == 0 || r.TargetID == 0 {
+		return false
+	}
+
+	return true
 }

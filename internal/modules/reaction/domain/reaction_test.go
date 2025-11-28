@@ -59,6 +59,42 @@ func TestReaction_IsValid(t *testing.T) {
 			},
 			expected: false,
 		},
+		{
+			name: "invalid reaction type",
+			reaction: &Reaction{
+				ID:         1,
+				UserID:     5,
+				TargetID:   10,
+				TargetType: "post",
+				Type:       "invalid",
+				CreatedAt:  time.Now(),
+			},
+			expected: false,
+		},
+		{
+			name: "empty user id",
+			reaction: &Reaction{
+				ID:         1,
+				UserID:     0,
+				TargetID:   10,
+				TargetType: "post",
+				Type:       ReactionLike,
+				CreatedAt:  time.Now(),
+			},
+			expected: false,
+		},
+		{
+			name: "empty target id",
+			reaction: &Reaction{
+				ID:         1,
+				UserID:     5,
+				TargetID:   0,
+				TargetType: "post",
+				Type:       ReactionLike,
+				CreatedAt:  time.Now(),
+			},
+			expected: false,
+		},
 	}
 
 	for _, tt := range tests {

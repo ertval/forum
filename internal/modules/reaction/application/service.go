@@ -3,6 +3,7 @@ package application
 
 import (
 	"context"
+	"fmt"
 	"forum/internal/modules/reaction/domain"
 	"forum/internal/modules/reaction/ports"
 )
@@ -18,16 +19,61 @@ func NewService(reactionRepo ports.ReactionRepository) *Service {
 }
 
 // React adds or updates a user's reaction to a target.
-// TODO: Implement reaction toggle logic (replace existing opposite reaction).
+// Implements toggle behavior: if user already has a different reaction, it's replaced.
 func (s *Service) React(ctx context.Context, userID int, targetPublicID string, targetType string, reactionType domain.ReactionType) error {
-	// Implementation placeholder
-	// 1. Validate target type and reaction type
-	// 2. Resolve targetPublicID to internal target ID
-	// 3. Check if user already has a reaction on this target
-	// 4. If same reaction exists, do nothing (idempotent)
-	// 5. If different reaction exists, delete old and create new
-	// 6. If no reaction exists, create new
-	return nil
+	// Validate target type
+	switch targetType {
+	case "post", "comment":
+		// Valid
+	default:
+		return domain.ErrInvalidTarget
+	}
+
+	// Validate reaction type
+	switch reactionType {
+	case domain.ReactionLike, domain.ReactionDislike:
+		// Valid
+	default:
+		return domain.ErrInvalidReactionType
+	}
+
+	// Check if user already has a reaction on this target
+	existingReaction, err := s.reactionRepo.GetByUserAndTargetPublicID(ctx, userID, targetPublicID, targetType)
+	if err != nil && err != domain.ErrReactionNotFound {
+		return err
+	}
+
+	// If no reaction exists, create the new reaction
+	if existingReaction == nil {
+		// The repository will handle resolving the public ID to internal ID during creation
+		reaction := &domain.Reaction{
+			UserID:       userID,
+			PublicTargetID: targetPublicID,  // This will be used by the repository to resolve to TargetID
+			TargetType:   targetType,
+			Type:         reactionType,
+		}
+		return s.reactionRepo.Create(ctx, reaction)
+	}
+
+	// If the same reaction exists, remove it (toggle off)
+	if existingReaction.Type == reactionType {
+		return s.reactionRepo.DeleteByTargetPublicID(ctx, userID, targetPublicID, targetType)
+	}
+
+	// If different reaction exists, remove old and create new
+	err = s.reactionRepo.DeleteByTargetPublicID(ctx, userID, targetPublicID, targetType)
+	if err != nil {
+		return err
+	}
+
+	// Create the new reaction
+	newReaction := &domain.Reaction{
+		UserID:       userID,
+		PublicTargetID: targetPublicID,  // This will be used by the repository to resolve to TargetID
+		TargetType:   targetType,
+		Type:       reactionType,
+	}
+	return s.reactionRepo.Create(ctx, newReaction)
 }
 
 // RemoveReaction removes a user's reaction from a target.
@@ -41,11 +87,18 @@ func (s *Service) GetReactions(ctx context.Context, targetPublicID string, targe
 }
 
 // CountReactions returns the count of likes and dislikes for a target.
-// TODO: Implement reaction counting.
 func (s *Service) CountReactions(ctx context.Context, targetPublicID string, targetType string) (likes, dislikes int, err error) {
-	// Implementation placeholder
-	// 1. Count likes using reactionRepo.CountByTargetPublicID
-	// 2. Count dislikes using reactionRepo.CountByTargetPublicID
-	// 3. Return both counts
-	return 0, 0, nil
+	// Count likes
+	likes, err = s.reactionRepo.CountByTargetPublicID(ctx, targetPublicID, targetType, domain.ReactionLike)
+	if err != nil {
+		return 0, 0, fmt.Errorf("failed to count likes: %w", err)
+	}
+
+	// Count dislikes
+	dislikes, err = s.reactionRepo.CountByTargetPublicID(ctx, targetPublicID, targetType, domain.ReactionDislike)
+	if err != nil {
+		return 0, 0, fmt.Errorf("failed to count dislikes: %w", err)
+	}
+
+	return likes, dislikes, nil
 }

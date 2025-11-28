@@ -20,6 +20,7 @@ import (
 	authAdapters "forum/internal/modules/auth/adapters"
 	authPorts "forum/internal/modules/auth/ports"
 	commentPorts "forum/internal/modules/comment/ports"
+	reactionPorts "forum/internal/modules/reaction/ports"
 	userPorts "forum/internal/modules/user/ports"
 
 	postDomain "forum/internal/modules/post/domain"
@@ -34,6 +35,7 @@ type HTTPHandler struct {
 	authService     authPorts.AuthService
 	userService     userPorts.UserService
 	commentService  commentPorts.CommentService
+	reactionService reactionPorts.ReactionService
 	templates       *template.Template
 }
 
@@ -45,6 +47,7 @@ type ServiceContainer interface {
 	Auth() authPorts.AuthService
 	User() userPorts.UserService
 	Comment() commentPorts.CommentService
+	Reaction() reactionPorts.ReactionService
 }
 
 // NewHTTPHandler creates a new HTTP handler for posts with unified dependency injection.
@@ -56,6 +59,7 @@ func NewHTTPHandler(services ServiceContainer, templates *template.Template) *HT
 		authService:     services.Auth(),
 		userService:     services.User(),
 		commentService:  services.Comment(),
+		reactionService: services.Reaction(),
 		templates:       templates,
 	}
 }
@@ -1081,6 +1085,12 @@ func (h *HTTPHandler) renderPostDetail(w http.ResponseWriter, r *http.Request, p
 					}
 				}
 				
+				// Get reaction counts for this comment
+				commentLikes, commentDislikes := 0, 0
+				if h.reactionService != nil {
+					commentLikes, commentDislikes, _ = h.reactionService.CountReactions(ctx, comment.PublicID, "comment")
+				}
+
 				commentData := map[string]interface{}{
 					"PublicID":       comment.PublicID,
 					"AuthorUsername": authorUsername,
@@ -1088,18 +1098,39 @@ func (h *HTTPHandler) renderPostDetail(w http.ResponseWriter, r *http.Request, p
 					"Content":        comment.Content,
 					"CreatedAt":      comment.CreatedAt,
 					"UpdatedAt":      comment.UpdatedAt,
-					"Likes":          0, // TODO: Implement reaction counts for comments
-					"Dislikes":       0, // TODO: Implement reaction counts for comments
+					"Likes":          commentLikes,
+					"Dislikes":       commentDislikes,
 				}
 				comments = append(comments, commentData)
 			}
 		}
 	}
 
+	// Get reaction counts for the post
+	postLikes, postDislikes := 0, 0
+	if h.reactionService != nil {
+		postLikes, postDislikes, _ = h.reactionService.CountReactions(ctx, post.PublicID, "post")
+	}
+
+	// Create an enhanced post object with reaction counts
+	enhancedPost := map[string]interface{}{
+		"PublicID":       post.PublicID,
+		"Title":          post.Title,
+		"Content":        post.Content,
+		"CreatedAt":      post.CreatedAt,
+		"UpdatedAt":      post.UpdatedAt,
+		"UserPublicID":   post.UserPublicID,
+		"AuthorUsername": post.AuthorUsername,
+		"ImageURL":       post.ImageURL,
+		"Categories":     post.Categories,
+		"LikeCount":      postLikes,
+		"DislikeCount":   postDislikes,
+	}
+
 	data := map[string]any{
 		"Title":    post.Title,
 		"User":     currentUser,
-		"Post":     post,
+		"Post":     enhancedPost,
 		"Comments": comments,
 	}
 
