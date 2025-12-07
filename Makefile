@@ -33,6 +33,8 @@ all: clean mod fmt vet test build
 
 # Build the binary
 build:
+	@echo "$(BLUE)Calculating code statistics before build...$(NC)"
+	@$(MAKE) --no-print-directory code-stats
 	@echo "$(BLUE)Building $(BINARY_NAME)...$(NC)"
 	CGO_ENABLED=$(CGO_ENABLED) $(GOBUILD) $(LDFLAGS) -o $(BINARY_NAME) $(MAIN_PACKAGE)
 	@echo "$(GREEN)Build complete: $(BINARY_NAME)$(NC)"
@@ -239,6 +241,15 @@ seed:
 	@echo "$(BLUE)Seeding database...$(NC)"
 	bash ./scripts/seed/seed.sh
 .PHONY: seed
+
+# Codebase statistics (pretty output + optional docs update)
+code-stats:
+	@bash ./scripts/tools/code_stats.sh
+.PHONY: code-stats
+
+update-code-stats:
+	@bash ./scripts/tools/code_stats.sh --md docs/old/CODEBASE_STATS.md
+.PHONY: update-code-stats
 
 # Help
 help:
