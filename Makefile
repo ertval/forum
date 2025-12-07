@@ -31,13 +31,14 @@ NC=\033[0m # No Color
 all: clean mod fmt vet test build
 .PHONY: all
 
+
 # Build the binary
 build:
-	@echo "$(BLUE)Calculating code statistics before build...$(NC)"
-	@$(MAKE) --no-print-directory code-stats
 	@echo "$(BLUE)Building $(BINARY_NAME)...$(NC)"
 	CGO_ENABLED=$(CGO_ENABLED) $(GOBUILD) $(LDFLAGS) -o $(BINARY_NAME) $(MAIN_PACKAGE)
 	@echo "$(GREEN)Build complete: $(BINARY_NAME)$(NC)"
+	@printf "\n"
+	@bash ./scripts/tools/code_stats.sh
 .PHONY: build
 
 # Run the application
