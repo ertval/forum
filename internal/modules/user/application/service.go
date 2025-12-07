@@ -167,3 +167,9 @@ func (s *Service) ExistsByEmail(ctx context.Context, email string) (bool, error)
 func (s *Service) ExistsByUsername(ctx context.Context, username string) (bool, error) {
 	return s.userRepo.ExistsByUsername(ctx, username)
 }
+
+// SyncAllCounters recalculates and updates all post_count and comment_count values.
+// This should be called on application startup to ensure data integrity.
+func (s *Service) SyncAllCounters(ctx context.Context) error {
+	return s.userRepo.SyncAllCounters(ctx)
+}

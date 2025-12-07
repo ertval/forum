@@ -53,4 +53,8 @@ type UserRepository interface {
 
 	// DecrementCommentCount atomically decrements the user's comment count.
 	DecrementCommentCount(ctx context.Context, userID int) error
+
+	// SyncAllCounters recalculates and updates all post_count and comment_count values.
+	// This should be called on application startup to ensure data integrity.
+	SyncAllCounters(ctx context.Context) error
 }

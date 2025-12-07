@@ -136,6 +136,10 @@ func (m *MockUserService) ExistsByUsername(ctx context.Context, username string)
 	return false, nil
 }
 
+func (m *MockUserService) SyncAllCounters(ctx context.Context) error {
+	return nil
+}
+
 // MockSessionRepository implements auth ports SessionRepository for testing
 type MockSessionRepository struct {
 	sessions        map[string]*domain.Session

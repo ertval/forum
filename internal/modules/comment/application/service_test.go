@@ -188,6 +188,10 @@ func (m *MockUserService) DecrementCommentCount(ctx context.Context, userID int)
 	return nil
 }
 
+func (m *MockUserService) SyncAllCounters(ctx context.Context) error {
+	return nil
+}
+
 // MockPostService implements PostService for testing
 type MockPostService struct{}
 

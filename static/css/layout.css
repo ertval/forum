@@ -23,10 +23,19 @@
     gap: 1.5rem;
 }
 
-/* Make sidebars sticky */
+/* Make sidebars sticky (apply to all page layout variants) */
 .page-layout .sidebar,
 .page-layout .sidebar-left,
-.page-layout .sidebar-right {
+.page-layout .sidebar-right,
+.page-layout-three-col .sidebar,
+.page-layout-three-col .sidebar-left,
+.page-layout-three-col .sidebar-right,
+.page-layout-right .sidebar,
+.page-layout-right .sidebar-left,
+.page-layout-right .sidebar-right,
+.home .sidebar,
+.home .sidebar-left,
+.home .sidebar-right {
     position: sticky;
     top: 80px; /* Header height + padding to prevent overlap */
     align-self: start;

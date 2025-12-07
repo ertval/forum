@@ -362,3 +362,27 @@ func (r *SQLiteUserRepository) DecrementCommentCount(ctx context.Context, userID
 	_, err := r.db.ExecContext(ctx, query, userID)
 	return err
 }
+
+// SyncAllCounters recalculates and updates all post_count and comment_count values.
+// This ensures data integrity, especially after bulk inserts or seed data.
+func (r *SQLiteUserRepository) SyncAllCounters(ctx context.Context) error {
+	// Update post counts
+	if _, err := r.db.ExecContext(ctx, `
+		UPDATE users SET post_count = (
+			SELECT COUNT(*) FROM posts WHERE posts.author_id = users.id
+		)
+	`); err != nil {
+		return err
+	}
+
+	// Update comment counts
+	if _, err := r.db.ExecContext(ctx, `
+		UPDATE users SET comment_count = (
+			SELECT COUNT(*) FROM comments WHERE comments.author_id = users.id
+		)
+	`); err != nil {
+		return err
+	}
+
+	return nil
+}

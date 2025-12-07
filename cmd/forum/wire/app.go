@@ -4,6 +4,7 @@ package wire
 // It initializes all components and returns a fully configured App instance.
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"forum/internal/platform/config"
@@ -58,6 +59,14 @@ func InitializeApp(cfg *config.Config, lgr *logger.Logger) (*App, error) {
 
 	// 3. Initialize Services (Application Layer)
 	services := initServices(repos, cfg, lgr)
+
+	// 3a. Sync user counters to ensure data integrity after migrations/seed data
+	lgr.Info("Syncing user counters (post_count, comment_count)")
+	if err := services.User().SyncAllCounters(context.Background()); err != nil {
+		lgr.Warn("Failed to sync user counters (non-fatal)", logger.Error(err))
+	} else {
+		lgr.Info("User counters synchronized successfully")
+	}
 
 	// 4. Initialize HTTP Handlers (Input Adapters)
 	handlers := initHandlers(services)

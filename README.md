@@ -501,6 +501,36 @@ DROP TABLE example;
 
 See `migrations/MIGRATIONS_GUIDE.md` for detailed authoring guidelines.
 
+### Data Integrity
+
+**Counter Synchronization:**
+
+The forum maintains user statistics (`post_count`, `comment_count`) using a **three-layer approach** for robustness:
+
+1. **Database Triggers** (Primary) - Migration `009_user_add_counter_triggers.sql` creates SQLite triggers that automatically update counters on INSERT/DELETE operations. This ensures consistency even when data is added directly to the database (e.g., via seed scripts).
+
+2. **Application Startup Sync** - On every application start, the system recalculates all user counters from the actual data in posts and comments tables. This provides an additional safety net and handles any edge cases.
+
+3. **Application Layer Updates** - The service layer increments/decrements counters when posts/comments are created/deleted through the API, providing real-time updates.
+
+**Seed Data Sync:**
+
+The seeding script (`scripts/seed/seed.sh`) automatically recalculates counters after loading test data, ensuring consistency from the start.
+
+**Verifying Counter Integrity:**
+
+```bash
+# Check counter sync in database
+sqlite3 data/forum.db "
+SELECT username, 
+       post_count, 
+       (SELECT COUNT(*) FROM posts WHERE posts.author_id = users.id) as actual_posts,
+       comment_count,
+       (SELECT COUNT(*) FROM comments WHERE comments.author_id = users.id) as actual_comments
+FROM users;
+"
+```
+
 ---
 
 ## Image Uploads

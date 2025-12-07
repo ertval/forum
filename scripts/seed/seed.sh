@@ -88,7 +88,20 @@ sqlite3 "$DB_PATH" < "$SEED_FILE"
 if [ $? -eq 0 ]; then
     echo ""
     echo -e "${GREEN}✓ Database seeded successfully!${NC}"
+    
+    # Sync user counters to ensure data integrity
+    echo "Syncing user counters (post_count, comment_count)..."
+    sqlite3 "$DB_PATH" <<EOF
+UPDATE users SET post_count = (
+    SELECT COUNT(*) FROM posts WHERE posts.author_id = users.id
+);
+UPDATE users SET comment_count = (
+    SELECT COUNT(*) FROM comments WHERE comments.author_id = users.id
+);
+EOF
+    echo -e "${GREEN}✓ User counters synchronized${NC}"
     echo ""
+    
     # Fetch actual counts from the database
     users_count=$(sqlite3 "$DB_PATH" "SELECT COUNT(*) FROM users;")
     categories_count=$(sqlite3 "$DB_PATH" "SELECT COUNT(*) FROM categories;")

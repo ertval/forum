@@ -372,6 +372,38 @@ Shared infrastructure in `internal/platform/`:
 - Already-applied migrations are automatically skipped
 - See `migrations/MIGRATIONS_GUIDE.md` for detailed migration authoring guidelines
 
+### Data Integrity
+
+**Counter Synchronization** - User statistics (`post_count`, `comment_count`) use a **three-layer approach**:
+
+1. **Database Triggers** (Primary Layer)
+   - Migration `009_user_add_counter_triggers.sql` creates SQLite triggers
+   - Automatically increment/decrement counters on INSERT/DELETE operations
+   - Ensures consistency even when data is modified directly (e.g., seed scripts)
+   - Triggers fire AFTER each post/comment insert or delete
+
+2. **Application Startup Sync** (Safety Net)
+   - Executed in `cmd/forum/wire/app.go` during `InitializeApp()`
+   - Calls `userService.SyncAllCounters()` to recalculate all counters from source tables
+   - Provides recovery from any edge cases or data inconsistencies
+   - Logged as INFO: "Syncing user counters (post_count, comment_count)"
+
+3. **Application Layer Updates** (Real-time)
+   - Service layer calls `IncrementPostCount()`/`DecrementPostCount()` when posts are created/deleted
+   - Service layer calls `IncrementCommentCount()`/`DecrementCommentCount()` for comments
+   - Provides immediate updates for API operations
+   - Note: These are redundant with triggers but kept for explicitness
+
+**Implementation Details:**
+- Repository method: `UserRepository.SyncAllCounters(ctx)` - SQL queries with subselects
+- Seed script integration: `scripts/seed/seed.sh` runs counter sync after loading data
+- Verification: Check counter accuracy with SQL query comparing stored vs. calculated counts
+
+**Why This Approach:**
+- Triggers = primary enforcement (database-level guarantee)
+- Startup sync = disaster recovery (handles bulk imports, manual DB changes)
+- Application layer = explicit intent (readable code showing business logic)
+
 ---
 
 ## Security

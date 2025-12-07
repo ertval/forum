@@ -184,6 +184,10 @@ func (m *mockUserService) DecrementCommentCount(ctx context.Context, userID int)
 	return nil
 }
 
+func (m *mockUserService) SyncAllCounters(ctx context.Context) error {
+	return nil
+}
+
 // mockImageHandler implements ports.ImageHandler for testing
 type mockImageHandler struct {
 	saveFunc   func(data []byte) (string, error)

@@ -197,6 +197,10 @@ func (m *MockUserRepository) DecrementCommentCount(ctx context.Context, userID i
 	return nil
 }
 
+func (m *MockUserRepository) SyncAllCounters(ctx context.Context) error {
+	return nil
+}
+
 func TestService_GetByPublicID(t *testing.T) {
 	ctx := context.Background()
 	mockRepo := &MockUserRepository{}

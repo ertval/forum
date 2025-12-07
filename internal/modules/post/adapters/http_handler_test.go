@@ -252,6 +252,10 @@ func (m *mockUserService) DecrementCommentCount(ctx context.Context, userID int)
 	return nil
 }
 
+func (m *mockUserService) SyncAllCounters(ctx context.Context) error {
+	return nil
+}
+
 // Mock middleware provider for testing
 type mockMiddlewareProvider struct{}
 
