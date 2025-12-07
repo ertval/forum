@@ -5,9 +5,12 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"forum/internal/platform/config"
 )
 
-const testMaxImageSize = 20 * 1024 * 1024 // 20MB for tests
+// Use config constant for tests (20MB decimal = 20,000,000 bytes)
+var testMaxImageSize = config.DefaultMaxImageSize
 
 // Sample image magic bytes for testing
 var (

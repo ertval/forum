@@ -22,6 +22,7 @@ import (
 	reactionPorts "forum/internal/modules/reaction/ports"
 	userDomain "forum/internal/modules/user/domain"
 	userPorts "forum/internal/modules/user/ports"
+	"forum/internal/platform/config"
 )
 
 // Mock implementations
@@ -78,7 +79,7 @@ func (m *mockPostService) ListPosts(ctx context.Context, filter postDomain.PostF
 }
 
 func (m *mockPostService) MaxImageSize() int64 {
-	return 20 * 1024 * 1024 // 20MB for tests
+	return config.DefaultMaxImageSize
 }
 
 type mockCategoryService struct {

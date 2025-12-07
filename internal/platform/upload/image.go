@@ -21,8 +21,9 @@ var (
 )
 
 // FormatImageSizeError returns a formatted error message for image size violations.
+// Uses decimal MB (1000*1000) to match user expectations and config.
 func FormatImageSizeError(maxSize int64) string {
-	return fmt.Sprintf("image file too large (max %d MB)", maxSize/(1024*1024))
+	return fmt.Sprintf("image file too large (max %d MB)", maxSize/(1000*1000))
 }
 
 // allowedMIMETypes maps allowed MIME types to file extensions.

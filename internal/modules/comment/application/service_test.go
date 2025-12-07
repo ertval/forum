@@ -5,6 +5,7 @@ import (
 	"forum/internal/modules/comment/domain"
 	postDomain "forum/internal/modules/post/domain"
 	userDomain "forum/internal/modules/user/domain"
+	"forum/internal/platform/config"
 	"testing"
 	"time"
 )
@@ -210,7 +211,7 @@ func (m *MockPostService) ListPosts(ctx context.Context, filter postDomain.PostF
 }
 
 func (m *MockPostService) MaxImageSize() int64 {
-	return 20 * 1024 * 1024 // 20MB for tests
+	return config.DefaultMaxImageSize
 }
 
 func TestService_GetComment(t *testing.T) {

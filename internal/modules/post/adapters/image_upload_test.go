@@ -8,10 +8,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"forum/internal/platform/config"
 	"forum/internal/platform/upload"
 )
 
-const testMaxImageSize = 20 * 1024 * 1024 // 20MB for tests
+// Use config constant for tests (20MB decimal = 20,000,000 bytes)
+var testMaxImageSize = config.DefaultMaxImageSize
 
 // Helper to create a multipart request with a file
 func createMultipartRequest(t *testing.T, fieldName string, fileName string, fileContent []byte, extraFields map[string]string) *http.Request {
@@ -288,7 +290,7 @@ func TestValidateImageType(t *testing.T) {
 }
 
 func TestFormatImageError(t *testing.T) {
-	const testMaxSize = 20 * 1024 * 1024
+	testMaxSize := config.DefaultMaxImageSize
 	tests := []struct {
 		name    string
 		err     error

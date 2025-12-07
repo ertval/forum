@@ -278,7 +278,7 @@ RATE_LIMIT_REQUESTS=100
 RATE_LIMIT_WINDOW=1m
 
 # File Upload
-MAX_UPLOAD_SIZE=20971520  # 20MB
+UPLOAD_MAX_SIZE_MB=20  # 20MB (converted to 20,000,000 bytes)
 UPLOAD_DIR=./static/uploads
 
 # OAuth (optional)
@@ -509,7 +509,7 @@ The forum supports image uploads for posts with the following specifications:
 | Environment Variable | Default | Description |
 |---------------------|---------|-------------|
 | `STATIC_UPLOADS_DIR` | `./static/uploads` | Directory for uploaded images |
-| `MAX_UPLOAD_SIZE` | `20971520` (20MB) | Maximum file size in bytes |
+| `UPLOAD_MAX_SIZE_MB` | `20` | Maximum file upload size in megabytes (decimal: 20MB = 20,000,000 bytes) |
 
 ### Supported Formats
 

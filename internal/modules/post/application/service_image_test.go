@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"forum/internal/modules/post/domain"
+	"forum/internal/platform/config"
 	"testing"
 )
 
@@ -103,7 +104,7 @@ func TestService_CreatePostWithImage(t *testing.T) {
 				tt.setupMocks(mockPostRepo, mockCategoryRepo, mockImgHandler)
 			}
 
-			service := NewService(mockPostRepo, mockCategoryRepo, mockUserSvc, mockImgHandler, 20*1024*1024)
+			service := NewService(mockPostRepo, mockCategoryRepo, mockUserSvc, mockImgHandler, config.DefaultMaxImageSize)
 
 			post, err := service.CreatePost(ctx, tt.userID, tt.title, tt.content, tt.categories, tt.image)
 
@@ -228,7 +229,7 @@ func TestService_UpdatePostImage(t *testing.T) {
 				tt.setupMocks(mockPostRepo, mockImgHandler)
 			}
 
-			service := NewService(mockPostRepo, nil, mockUserSvc, mockImgHandler, 20*1024*1024)
+			service := NewService(mockPostRepo, nil, mockUserSvc, mockImgHandler, config.DefaultMaxImageSize)
 
 			err := service.UpdatePostImage(ctx, tt.postID, tt.image, tt.removeImage)
 
@@ -276,7 +277,7 @@ func TestService_DeletePostWithImage(t *testing.T) {
 		},
 	}
 
-	service := NewService(mockPostRepo, nil, &mockUserService{}, mockImgHandler, 20*1024*1024)
+	service := NewService(mockPostRepo, nil, &mockUserService{}, mockImgHandler, config.DefaultMaxImageSize)
 
 	err := service.DeletePost(ctx, "post-1")
 	if err != nil {

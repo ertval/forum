@@ -11,6 +11,7 @@ import (
 	postApp "forum/internal/modules/post/application"
 	userAdapters "forum/internal/modules/user/adapters"
 	userApp "forum/internal/modules/user/application"
+	"forum/internal/platform/config"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -119,7 +120,8 @@ func TestUserCard_PostAndCommentCountsDisplay(t *testing.T) {
 	// Initialize services
 	userService := userApp.NewService(userRepo)
 	authService := authApp.NewService(sessionRepo, userService, 24*time.Hour)
-	postService := postApp.NewService(postRepo, categoryRepo, userService, nil, 20*1024*1024) // nil image handler for tests, 20MB max
+	// Use config constant for max image size (20MB decimal = 20,000,000 bytes)
+	postService := postApp.NewService(postRepo, categoryRepo, userService, nil, config.DefaultMaxImageSize)
 
 	// Create test user via auth service (which hashes password)
 	_, _, err = authService.Register(ctx, "testuser@example.com", "testuser", "password123")

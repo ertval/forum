@@ -5,6 +5,7 @@ import (
 	"errors"
 	"forum/internal/modules/post/domain"
 	userDomain "forum/internal/modules/user/domain"
+	"forum/internal/platform/config"
 	"testing"
 	"time"
 )
@@ -284,7 +285,7 @@ func TestService_CreatePost(t *testing.T) {
 				tt.setupMocks(mockPostRepo, mockCategoryRepo)
 			}
 
-			service := NewService(mockPostRepo, mockCategoryRepo, mockUserSvc, nil, 20*1024*1024)
+			service := NewService(mockPostRepo, mockCategoryRepo, mockUserSvc, nil, config.DefaultMaxImageSize)
 
 			post, err := service.CreatePost(ctx, tt.userID, tt.title, tt.content, tt.categories, tt.image)
 
@@ -406,7 +407,7 @@ func TestService_UpdatePost(t *testing.T) {
 				tt.setupMocks(mockPostRepo)
 			}
 
-			service := NewService(mockPostRepo, mockCategoryRepo, mockUserSvc, nil, 20*1024*1024)
+			service := NewService(mockPostRepo, mockCategoryRepo, mockUserSvc, nil, config.DefaultMaxImageSize)
 
 			err := service.UpdatePost(ctx, tt.postID, tt.title, tt.content, tt.categories)
 
@@ -471,7 +472,7 @@ func TestService_GetPost(t *testing.T) {
 				tt.setupMocks(mockPostRepo)
 			}
 
-			service := NewService(mockPostRepo, nil, mockUserSvc, nil, 20*1024*1024)
+			service := NewService(mockPostRepo, nil, mockUserSvc, nil, config.DefaultMaxImageSize)
 
 			post, err := service.GetPost(ctx, tt.postID)
 
@@ -561,7 +562,7 @@ func TestService_DeletePost(t *testing.T) {
 				tt.setupMocks(mockPostRepo)
 			}
 
-			service := NewService(mockPostRepo, nil, mockUserSvc, nil, 20*1024*1024)
+			service := NewService(mockPostRepo, nil, mockUserSvc, nil, config.DefaultMaxImageSize)
 
 			err := service.DeletePost(ctx, tt.postID)
 
@@ -625,7 +626,7 @@ func TestService_ListPosts(t *testing.T) {
 				tt.setupMocks(mockPostRepo)
 			}
 
-			service := NewService(mockPostRepo, nil, mockUserSvc, nil, 20*1024*1024)
+			service := NewService(mockPostRepo, nil, mockUserSvc, nil, config.DefaultMaxImageSize)
 
 			posts, err := service.ListPosts(ctx, tt.filter)
 

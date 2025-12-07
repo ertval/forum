@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (file) {
                 // Read maxImageSize from form data attribute (bytes)
                 const form = document.getElementById('post-create-form') || document.getElementById('post-edit-form');
-                const maxImageSize = form ? parseInt(form.getAttribute('data-max-image-size'), 10) : 20971520;
-                const maxImageSizeMB = maxImageSize / (1024 * 1024);
+                const maxImageSize = form ? parseInt(form.getAttribute('data-max-image-size'), 10) : 20000000;
+                const maxImageSizeMB = maxImageSize / (1000 * 1000);
                 
                 if (file.size > maxImageSize) {
                     const formErrors = document.getElementById('form-errors');
