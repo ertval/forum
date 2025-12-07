@@ -94,9 +94,15 @@ err = s.sessionRepo.Create(ctx, session)          // Could interleave with other
 
 ### 2.2 Fix Implemented ✅
 
-**Solution**: Added `ReplaceUserSession` method that uses database transactions for atomicity.
+**Solution**: Multi-layered approach using transactions, unique constraints, and INSERT OR REPLACE.
 
-**New Repository Method** (`internal/modules/auth/adapters/sqlite_session_repository.go`):
+**Layer 1: Database Constraint** (`migrations/008_auth_add_unique_user_session.sql`):
+```sql
+-- Enforce single session per user at database level
+CREATE UNIQUE INDEX idx_sessions_unique_user ON sessions(user_id);
+```
+
+**Layer 2: Repository Method** (`internal/modules/auth/adapters/sqlite_session_repository.go`):
 ```go
 func (r *SQLiteSessionRepository) ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error {
     // Start a transaction to ensure atomicity
@@ -109,13 +115,20 @@ func (r *SQLiteSessionRepository) ReplaceUserSession(ctx context.Context, userID
     // Step 1: Delete all existing sessions within transaction
     _, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
     
-    // Step 2: Insert new session within same transaction
-    result, err := tx.ExecContext(ctx, insertQuery, ...)
+    // Step 2: Insert new session using INSERT OR REPLACE for additional safety
+    // If UNIQUE constraint is violated, automatically replaces existing session
+    result, err := tx.ExecContext(ctx, 
+        `INSERT OR REPLACE INTO sessions (...) VALUES (...)`, ...)
     
     // Step 3: Commit atomically
     return tx.Commit()
 }
 ```
+
+**Protection Layers**:
+1. **Transaction**: Ensures DELETE + INSERT are atomic (no interleaving)
+2. **UNIQUE INDEX on user_id**: Database enforces single session per user
+3. **INSERT OR REPLACE**: Automatically handles any constraint violations
 
 **Updated Service Method** (`internal/modules/auth/application/service.go`):
 ```go
@@ -132,7 +145,7 @@ Run 2: ok      command-line-arguments  0.227s
 Run 10: ok     command-line-arguments  0.230s
 ```
 
-All 10 consecutive runs pass - the race condition is now resolved.
+All 10 consecutive runs pass - the race condition is now resolved with multiple layers of protection.
 
 ---
 

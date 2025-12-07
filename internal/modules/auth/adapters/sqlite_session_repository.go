@@ -169,8 +169,10 @@ func (r *SQLiteSessionRepository) DeleteExpired(ctx context.Context) error {
 }
 
 // ReplaceUserSession atomically replaces all sessions for a user with a new session.
-// This uses a database transaction to ensure the delete and create are atomic,
-// preventing race conditions where concurrent logins could create multiple sessions.
+// This uses multiple layers of protection against race conditions:
+// 1. Database transaction ensures delete and create are atomic
+// 2. UNIQUE INDEX on user_id enforces single session per user at DB level
+// 3. INSERT OR REPLACE automatically handles constraint violations
 func (r *SQLiteSessionRepository) ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error {
 	// Start a transaction to ensure atomicity
 	tx, err := r.db.BeginTx(ctx, nil)
@@ -181,6 +183,7 @@ func (r *SQLiteSessionRepository) ReplaceUserSession(ctx context.Context, userID
 	defer tx.Rollback()
 
 	// Step 1: Delete all existing sessions for this user within the transaction
+	// This is redundant with the UNIQUE INDEX but provides explicit cleanup
 	deleteQuery := `DELETE FROM sessions WHERE user_id = ?`
 	_, err = tx.ExecContext(ctx, deleteQuery, userID)
 	if err != nil {
@@ -197,7 +200,9 @@ func (r *SQLiteSessionRepository) ReplaceUserSession(ctx context.Context, userID
 	}
 
 	// Step 3: Insert the new session within the same transaction
-	insertQuery := `INSERT INTO sessions (public_id, user_id, token, expires_at, created_at, ip_address, user_agent) 
+	// Using INSERT OR REPLACE as additional safeguard - if the UNIQUE constraint on user_id
+	// is violated, it will automatically replace the existing session
+	insertQuery := `INSERT OR REPLACE INTO sessions (public_id, user_id, token, expires_at, created_at, ip_address, user_agent) 
               VALUES (?, ?, ?, ?, ?, ?, ?)`
 
 	result, err := tx.ExecContext(ctx, insertQuery,
