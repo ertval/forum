@@ -50,7 +50,7 @@
 
                     <div class="post-footer-compact">
                         <div class="categories-compact">
-                            ${post.Categories.map(cat => `<a class="category-tag-compact" href="?category=${encodeURIComponent(cat)}">${cat}</a>`).join('')}
+                            ${post.Categories && post.Categories.length > 0 ? post.Categories.map(cat => `<a class="category-tag-compact" href="?category=${encodeURIComponent(cat)}">${cat}</a>`).join('') : ''}
                         </div>
 
                         <div class="post-actions-compact">
@@ -86,7 +86,7 @@
 
                     <div class="post-footer">
                         <div class="categories">
-                            ${post.Categories.map(cat => `<a class="category-tag" href="/board?category=${encodeURIComponent(cat)}">${cat}</a>`).join('')}
+                            ${post.Categories && post.Categories.length > 0 ? post.Categories.map(cat => `<a class="category-tag" href="/board?category=${encodeURIComponent(cat)}">${cat}</a>`).join('') : ''}
                         </div>
 
                         <div class="post-actions">
@@ -131,18 +131,40 @@
                     return;
                 }
 
-                const postsContainer = document.querySelector('.posts');
-                posts.forEach(post => {
-                    const el = createPostElement(post, isHomeCompact);
-                    if (isHomeCompact && additionalPostsContainer) {
+                // Insert posts into the appropriate container
+                if (isHomeCompact && additionalPostsContainer) {
+                    // Home page: append to additional posts container
+                    posts.forEach(post => {
+                        const el = createPostElement(post, isHomeCompact);
                         additionalPostsContainer.appendChild(el);
-                    } else if (postsContainer) {
-                        const loadMoreContainer = document.querySelector('.load-more-container');
-                        postsContainer.insertBefore(el, loadMoreContainer);
+                    });
+                } else {
+                    // Board page: insert before load-more button
+                    const postsContainer = document.querySelector('.posts');
+                    const loadMoreContainer = document.querySelector('.load-more-container');
+                    if (postsContainer && loadMoreContainer) {
+                        posts.forEach(post => {
+                            const el = createPostElement(post, isHomeCompact);
+                            postsContainer.insertBefore(el, loadMoreContainer);
+                        });
                     }
-                });
+                }
 
                 offset += posts.length;
+
+                // Update button data-offset and page counter if present
+                try {
+                    if (sourceBtn) sourceBtn.setAttribute('data-offset', offset);
+                    const counter = document.getElementById('posts-counter');
+                    const totalAttr = sourceBtn ? sourceBtn.getAttribute('data-total') : null;
+                    const total = totalAttr ? parseInt(totalAttr) : null;
+                    if (counter) {
+                        counter.textContent = total ? `${offset}/${total}` : `${offset}`;
+                    }
+                } catch (e) {
+                    // ignore DOM update failures
+                }
+
                 loadMoreBtn.textContent = 'Show More';
                 loadMoreBtn.disabled = false;
             } catch (err) {

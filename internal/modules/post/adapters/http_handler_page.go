@@ -115,6 +115,8 @@ func (h *HTTPHandler) HomePage(w http.ResponseWriter, r *http.Request) {
 		"Title":            "Home",
 		"Posts":            previewPosts,
 		"Categories":       categories,
+		"DisplayedPosts":   len(previewPosts),
+		"TotalPosts":       0,
 		"SelectedCategory": filterParams.Category,
 		"DateFilter":       filterParams.DateFilter,
 		"MyPosts":          filterParams.MyPosts,
@@ -124,6 +126,15 @@ func (h *HTTPHandler) HomePage(w http.ResponseWriter, r *http.Request) {
 		"FilterAction":     "/",
 		"ShowFilter":       false,
 		"ShowSidebar":      false,
+	}
+
+	// Compute total posts matching the filter (best-effort). Use a large limit
+	// so we can count total results when repository doesn't expose a Count().
+	countFilter := filter
+	countFilter.Limit = 1000000
+	countFilter.Offset = 0
+	if allPosts, err := h.postService.ListPosts(ctx, countFilter); err == nil {
+		data["TotalPosts"] = len(allPosts)
 	}
 
 	// Parse templates individually for this page
@@ -234,6 +245,8 @@ func (h *HTTPHandler) BoardPage(w http.ResponseWriter, r *http.Request) {
 		"PageTitle":        pageTitle,
 		"Posts":            previewPosts,
 		"Categories":       categories,
+		"DisplayedPosts":   len(previewPosts),
+		"TotalPosts":       0,
 		"SelectedCategory": filterParams.Category,
 		"DateFilter":       filterParams.DateFilter,
 		"FilterAction":     "/board",
@@ -243,6 +256,14 @@ func (h *HTTPHandler) BoardPage(w http.ResponseWriter, r *http.Request) {
 		"LikedPosts":       filterParams.LikedPosts,
 		"UserFilter":       filterParams.UserID,
 		"User":             currentUser,
+	}
+
+	// Compute total posts matching the filter (best-effort). Use a large limit
+	countFilter := filter
+	countFilter.Limit = 1000000
+	countFilter.Offset = 0
+	if allPosts, err := h.postService.ListPosts(ctx, countFilter); err == nil {
+		data["TotalPosts"] = len(allPosts)
 	}
 
 	// Parse templates individually for this page

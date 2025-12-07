@@ -67,15 +67,15 @@ INSERT OR IGNORE INTO posts (public_id, title, content, author_id, image_path, c
 -- Posts by other users
 ('750e8400-e29b-41d4-a716-446655440001', 'Welcome to the Forum!', 'This is the first post on our new forum. Feel free to create your own posts and join discussions!', (SELECT id FROM users WHERE username = 'Alice Smith'), NULL, datetime('now', '-7 days'), datetime('now', '-7 days')),
 ('750e8400-e29b-41d4-a716-446655440002', 'Best Programming Languages in 2025', 'What do you think are the best programming languages to learn in 2025? I am currently learning Go and loving it!', (SELECT id FROM users WHERE username = 'Bob Johnson'), NULL, datetime('now', '-5 days'), datetime('now', '-5 days')),
-('750e8400-e29b-41d4-a716-446655440003', 'Favorite Video Games', 'What are your favorite video games of all time? Mine has to be The Legend of Zelda: Breath of the Wild.', (SELECT id FROM users WHERE username = 'Charlie Brown'), 'uploads/003ee9e6-2bc4-476e-8f81-2345eb090599.jpg', datetime('now', '-3 days'), datetime('now', '-3 days')),
-('750e8400-e29b-41d4-a716-446655440004', 'AI and Machine Learning Trends', 'The field of AI is evolving rapidly. What trends are you most excited about?', (SELECT id FROM users WHERE username = 'Alice Smith'), 'uploads/00e71cfe-cfff-4107-8f9c-cd199468d6a0.png', datetime('now', '-2 days'), datetime('now', '-2 days')),
+('750e8400-e29b-41d4-a716-446655440003', 'Favorite Video Games', 'What are your favorite video games of all time? Mine has to be The Legend of Zelda: Breath of the Wild.', (SELECT id FROM users WHERE username = 'Charlie Brown'), '003ee9e6-2bc4-476e-8f81-2345eb090599.jpg', datetime('now', '-3 days'), datetime('now', '-3 days')),
+('750e8400-e29b-41d4-a716-446655440004', 'AI and Machine Learning Trends', 'The field of AI is evolving rapidly. What trends are you most excited about?', (SELECT id FROM users WHERE username = 'Alice Smith'), '00e71cfe-cfff-4107-8f9c-cd199468d6a0.png', datetime('now', '-2 days'), datetime('now', '-2 days')),
 ('750e8400-e29b-41d4-a716-446655440005', 'Latest Movie Recommendations', 'Just watched an amazing sci-fi movie. What have you been watching lately?', (SELECT id FROM users WHERE username = 'Bob Johnson'), NULL, datetime('now', '-1 day'), datetime('now', '-1 day')),
-('750e8400-e29b-41d4-a716-446655440006', 'Healthy Eating Tips', 'Share your favorite healthy recipes and eating habits!', (SELECT id FROM users WHERE username = 'Diana Ross'), 'uploads/0f2e4b54-66f8-414b-8615-2c80b2489f46.png', datetime('now', '-6 days'), datetime('now', '-6 days')),
+('750e8400-e29b-41d4-a716-446655440006', 'Healthy Eating Tips', 'Share your favorite healthy recipes and eating habits!', (SELECT id FROM users WHERE username = 'Diana Ross'), '0f2e4b54-66f8-414b-8615-2c80b2489f46.png', datetime('now', '-6 days'), datetime('now', '-6 days')),
 ('750e8400-e29b-41d4-a716-446655440007', 'Online Learning Platforms', 'Which online learning platforms do you recommend for skill development?', (SELECT id FROM users WHERE username = 'Eve Williams'), NULL, datetime('now', '-4 days'), datetime('now', '-4 days')),
 -- Additional posts with images for image testing
-('750e8400-e29b-41d4-a716-446655440008', 'Amazing Nature Photography', 'Check out this beautiful landscape I captured during my hiking trip!', (SELECT id FROM users WHERE username = 'Frank Miller'), 'uploads/10462764-3698-4dba-aa8f-a7e51c48b7e5.png', datetime('now', '-3 days'), datetime('now', '-3 days')),
-('750e8400-e29b-41d4-a716-446655440009', 'My Coding Setup 2025', 'Finally got my dream development workspace together. What do you think?', (SELECT id FROM users WHERE username = 'Grace Taylor'), 'uploads/13d40610-9ea0-4711-8378-40e6e479870c.jpg', datetime('now', '-2 days'), datetime('now', '-2 days')),
-('750e8400-e29b-41d4-a716-446655440010', 'Funny Meme of the Day', 'Found this hilarious meme, had to share!', (SELECT id FROM users WHERE username = 'Test User'), 'uploads/00cc6d7c-5a29-4cfd-8651-79ed4c8da555.gif', datetime('now', '-1 day'), datetime('now', '-1 day')),
+('750e8400-e29b-41d4-a716-446655440008', 'Amazing Nature Photography', 'Check out this beautiful landscape I captured during my hiking trip!', (SELECT id FROM users WHERE username = 'Frank Miller'), '10462764-3698-4dba-aa8f-a7e51c48b7e5.png', datetime('now', '-3 days'), datetime('now', '-3 days')),
+('750e8400-e29b-41d4-a716-446655440009', 'My Coding Setup 2025', 'Finally got my dream development workspace together. What do you think?', (SELECT id FROM users WHERE username = 'Grace Taylor'), '13d40610-9ea0-4711-8378-40e6e479870c.jpg', datetime('now', '-2 days'), datetime('now', '-2 days')),
+('750e8400-e29b-41d4-a716-446655440010', 'Funny Meme of the Day', 'Found this hilarious meme, had to share!', (SELECT id FROM users WHERE username = 'Test User'), '00cc6d7c-5a29-4cfd-8651-79ed4c8da555.gif', datetime('now', '-1 day'), datetime('now', '-1 day')),
 ('750e8400-e29b-41d4-a716-446655440011', 'Sports Highlights', 'What an incredible game last night! Here are some highlights.', (SELECT id FROM users WHERE username = 'Henry Admin'), NULL, datetime('now'), datetime('now')),
 -- Additional older posts for comprehensive testing
 ('750e8400-e29b-41d4-a716-446655440012', 'Classic Gaming Discussion', 'Remember the golden age of gaming? Lets discuss our favorite retro games and memories.', (SELECT id FROM users WHERE username = 'Alice Smith'), NULL, datetime('now', '-15 days'), datetime('now', '-15 days')),
@@ -107,7 +107,15 @@ INSERT OR IGNORE INTO post_categories (post_id, category_id) VALUES
 ((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440009'), (SELECT id FROM categories WHERE name = 'Technology')),
 ((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440010'), (SELECT id FROM categories WHERE name = 'Entertainment')),
 ((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440010'), (SELECT id FROM categories WHERE name = 'General')),
-((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440011'), (SELECT id FROM categories WHERE name = 'Sports'));
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440011'), (SELECT id FROM categories WHERE name = 'Sports')),
+-- Categories for older posts
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440012'), (SELECT id FROM categories WHERE name = 'Gaming')),
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440013'), (SELECT id FROM categories WHERE name = 'Technology')),
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440014'), (SELECT id FROM categories WHERE name = 'Health')),
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440015'), (SELECT id FROM categories WHERE name = 'Science')),
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440016'), (SELECT id FROM categories WHERE name = 'Entertainment')),
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440017'), (SELECT id FROM categories WHERE name = 'Technology')),
+((SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440018'), (SELECT id FROM categories WHERE name = 'General'));
 
 -- =============================================================================
 -- COMMENTS - For comment display tests and reaction tests
@@ -141,6 +149,27 @@ INSERT OR IGNORE INTO comments (public_id, post_id, author_id, content, created_
 -- Comments on online learning post
 ('comment-0024-0024-0024-000000000024', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440007'), (SELECT id FROM users WHERE username = 'Bob Johnson'), 'Coursera has amazing university courses for free!', datetime('now', '-3 days'), datetime('now', '-3 days')),
 ('comment-0025-0025-0025-000000000025', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440007'), (SELECT id FROM users WHERE username = 'Second User'), 'freeCodeCamp is great for learning to code.', datetime('now', '-2 days'), datetime('now', '-2 days'));
+
+-- Additional comments authored by Test User to ensure >20 comments total
+INSERT OR IGNORE INTO comments (public_id, post_id, author_id, content, created_at, updated_at) VALUES
+('comment-seed-001', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440001'), (SELECT id FROM users WHERE username = 'Test User'), 'Nice intro post!', datetime('now', '-21 days'), datetime('now', '-21 days')),
+('comment-seed-002', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440002'), (SELECT id FROM users WHERE username = 'Test User'), 'I like Go and Rust too.', datetime('now', '-20 days'), datetime('now', '-20 days')),
+('comment-seed-003', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440003'), (SELECT id FROM users WHERE username = 'Test User'), 'Great game suggestions!', datetime('now', '-19 days'), datetime('now', '-19 days')),
+('comment-seed-004', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440004'), (SELECT id FROM users WHERE username = 'Test User'), 'AI in healthcare is promising.', datetime('now', '-18 days'), datetime('now', '-18 days')),
+('comment-seed-005', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440005'), (SELECT id FROM users WHERE username = 'Test User'), 'Movie recommendations noted.', datetime('now', '-17 days'), datetime('now', '-17 days')),
+('comment-seed-006', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440006'), (SELECT id FROM users WHERE username = 'Test User'), 'Healthy recipes: thanks for sharing.', datetime('now', '-16 days'), datetime('now', '-16 days')),
+('comment-seed-007', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440007'), (SELECT id FROM users WHERE username = 'Test User'), 'I use Coursera too.', datetime('now', '-15 days'), datetime('now', '-15 days')),
+('comment-seed-008', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440008'), (SELECT id FROM users WHERE username = 'Test User'), 'Lovely photo!', datetime('now', '-14 days'), datetime('now', '-14 days')),
+('comment-seed-009', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440009'), (SELECT id FROM users WHERE username = 'Test User'), 'Nice setup!', datetime('now', '-13 days'), datetime('now', '-13 days')),
+('comment-seed-010', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440010'), (SELECT id FROM users WHERE username = 'Test User'), 'Haha, that meme made my day.', datetime('now', '-12 days'), datetime('now', '-12 days')),
+('comment-seed-011', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440011'), (SELECT id FROM users WHERE username = 'Test User'), 'Great sports highlights!', datetime('now', '-11 days'), datetime('now', '-11 days')),
+('comment-seed-012', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440012'), (SELECT id FROM users WHERE username = 'Test User'), 'Retro gaming is the best.', datetime('now', '-10 days'), datetime('now', '-10 days')),
+('comment-seed-013', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440013'), (SELECT id FROM users WHERE username = 'Test User'), 'Useful web dev tips.', datetime('now', '-9 days'), datetime('now', '-9 days')),
+('comment-seed-014', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440014'), (SELECT id FROM users WHERE username = 'Test User'), 'Good fitness progress — keep it up!', datetime('now', '-8 days'), datetime('now', '-8 days')),
+('comment-seed-015', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440015'), (SELECT id FROM users WHERE username = 'Test User'), 'Tech for climate sounds promising.', datetime('now', '-7 days'), datetime('now', '-7 days')),
+('comment-seed-016', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440016'), (SELECT id FROM users WHERE username = 'Test User'), 'Great book list for winter.', datetime('now', '-6 days'), datetime('now', '-6 days')),
+('comment-seed-017', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440017'), (SELECT id FROM users WHERE username = 'Test User'), 'Interesting crypto insights.', datetime('now', '-5 days'), datetime('now', '-5 days')),
+('comment-seed-018', (SELECT id FROM posts WHERE public_id = '750e8400-e29b-41d4-a716-446655440018'), (SELECT id FROM users WHERE username = 'Test User'), 'I want to visit these places!', datetime('now', '-4 days'), datetime('now', '-4 days'));
 
 -- =============================================================================
 -- REACTIONS - For like/dislike count display tests

@@ -205,6 +205,11 @@ func (s *Service) ListPosts(ctx context.Context, filter domain.PostFilter) ([]*d
 	return s.postRepo.List(ctx, filter)
 }
 
+// CountPosts returns the number of posts matching the given filter.
+func (s *Service) CountPosts(ctx context.Context, filter domain.PostFilter) (int, error) {
+	return s.postRepo.Count(ctx, filter)
+}
+
 // UpdatePostImage updates or removes the image for a post.
 func (s *Service) UpdatePostImage(ctx context.Context, postID string, image []byte, removeImage bool) error {
 	// Verify post exists

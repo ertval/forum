@@ -48,9 +48,11 @@
 
     <hr class="divider">
     <div class="load-more-container">
+        <span class="pagination-counter" id="posts-counter">{{len .Posts}}/{{.TotalPosts}}</span>
         <button id="load-more-btn"
             class="btn btn-primary"
             data-offset="{{len .Posts}}"
+            data-total="{{.TotalPosts}}"
             data-category="{{if .SelectedCategory}}{{.SelectedCategory}}{{end}}"
             data-my-posts="{{.MyPosts}}"
             data-liked-posts="{{.LikedPosts}}"

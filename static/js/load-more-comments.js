@@ -91,6 +91,20 @@
                 });
 
                 offset += comments.length;
+
+                // Update button data-offset and page counter if present
+                try {
+                    loadMoreBtn.setAttribute('data-offset', offset);
+                    const counter = document.getElementById('comments-counter');
+                    const totalAttr = loadMoreBtn.getAttribute('data-total');
+                    const total = totalAttr ? parseInt(totalAttr) : null;
+                    if (counter) {
+                        counter.textContent = total ? `${offset}/${total}` : `${offset}`;
+                    }
+                } catch (e) {
+                    // ignore
+                }
+
                 loadMoreBtn.textContent = 'Show More';
                 loadMoreBtn.disabled = false;
 

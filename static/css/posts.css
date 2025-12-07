@@ -231,3 +231,16 @@
         margin: 0.5rem 0;
     }
 }
+
+/* Pagination counter (small inline counter next to Show More buttons for posts) */
+.pagination-counter {
+    display: inline-block;
+    margin-right: 0.75rem;
+    font-weight: 600;
+    color: #333;
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .pagination-counter { font-size: 0.95rem; margin-right: 0.5rem; }
+}

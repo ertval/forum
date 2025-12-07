@@ -61,6 +61,7 @@ func (h *HTTPHandler) MyCommentsPage(w http.ResponseWriter, r *http.Request) {
 
 	// Fetch comments made by this user (with pagination)
 	var comments []interface{}
+	var userPublicID string
 	var hasMoreComments bool
 	if h.commentService != nil {
 		currentUserInfo, ok := currentUser.(map[string]interface{})
@@ -69,8 +70,10 @@ func (h *HTTPHandler) MyCommentsPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		userPublicID, ok := currentUserInfo["PublicID"].(string)
-		if !ok || userPublicID == "" {
+		if uid, ok2 := currentUserInfo["PublicID"].(string); ok2 {
+			userPublicID = uid
+		}
+		if userPublicID == "" {
 			http.Error(w, "User not authenticated properly", http.StatusUnauthorized)
 			return
 		}
@@ -163,16 +166,25 @@ func (h *HTTPHandler) MyCommentsPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]interface{}{
-		"Title":            "My Comments",
-		"User":             currentUser,
-		"Comments":         comments,
-		"ShowFilter":       true,
-		"FilterAction":     "/comments",
-		"Categories":       categories,
-		"SelectedCategory": selectedCategory,
-		"DateFilter":       dateFilter,
-		"HasMoreComments":  hasMoreComments,
-		"Offset":           initialLimit,
+		"Title":             "My Comments",
+		"User":              currentUser,
+		"Comments":          comments,
+		"ShowFilter":        true,
+		"FilterAction":      "/comments",
+		"Categories":        categories,
+		"SelectedCategory":  selectedCategory,
+		"DateFilter":        dateFilter,
+		"HasMoreComments":   hasMoreComments,
+		"Offset":            initialLimit,
+		"DisplayedComments": len(comments),
+		"TotalComments":     0,
+	}
+
+	// Best-effort: fetch total comment count for the user to display counter
+	if h.commentService != nil {
+		if allComments, err := h.commentService.ListCommentsByUser(ctx, userPublicID); err == nil {
+			data["TotalComments"] = len(allComments)
+		}
 	}
 
 	// Parse templates individually for this page

@@ -19,6 +19,8 @@ type PostRepository interface {
 	Delete(ctx context.Context, postID string) error
 	// List returns posts matching the given filter criteria.
 	List(ctx context.Context, filter domain.PostFilter) ([]*domain.Post, error)
+	// Count returns the total number of posts matching the given filter criteria.
+	Count(ctx context.Context, filter domain.PostFilter) (int, error)
 	// UpdateImagePath updates only the image_path field for a post.
 	UpdateImagePath(ctx context.Context, postID string, imagePath string) error
 	// GetImagePath retrieves the image_path for a post by its public ID.

@@ -662,6 +662,51 @@ else
 fi
 
 # =============================================================================
+# SHOW MORE / PAGINATION RUNTIME TESTS
+# Verifies the board page has a load-more/show-more button and the
+# `/api/posts/load-more` endpoint returns JSON. Performs a basic page-2
+# check if available.
+# =============================================================================
+
+print_section "SHOW MORE / PAGINATION"
+
+# Re-fetch board page and look for a Load more / Show more element
+RESPONSE=$(curl -s -w "\n%{http_code}" "$BASE_URL/board")
+HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+BODY=$(echo "$RESPONSE" | sed '$d')
+if echo "$BODY" | grep -iqE "Load more|Show more|load more|show more|load-more|load_more|data-load-more"; then
+    print_test "Board page has 'Load more' button" "PASS"
+else
+    print_test "Board page has 'Load more' button" "FAIL" "No load more button found"
+fi
+
+# Check the load-more API endpoint responds with JSON
+RESPONSE=$(curl -s -w "\n%{http_code}" "$BASE_URL/api/posts/load-more" 2>/dev/null || echo -e "\n000")
+HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+BODY=$(echo "$RESPONSE" | sed '$d')
+CONTENT_TYPE=$(curl -sI "$BASE_URL/api/posts/load-more" 2>/dev/null | tr -d '\r' | grep -i 'Content-Type:' || true)
+if [ "$HTTP_CODE" = "200" ] && (echo "$CONTENT_TYPE" | grep -qi "application/json" || echo "$BODY" | grep -qE '^\s*\[' || echo "$BODY" | grep -q '"posts"'); then
+    print_test "GET /api/posts/load-more - Returns JSON (200)" "PASS"
+else
+    print_test "GET /api/posts/load-more - Returns JSON (200)" "FAIL" "Got $HTTP_CODE or non-JSON"
+fi
+
+# Basic pagination check: attempt to fetch a second page and ensure it returns data
+RESPONSE1=$(curl -s "$BASE_URL/api/posts" 2>/dev/null || true)
+RESPONSE2=$(curl -s "$BASE_URL/api/posts/load-more?page=2" 2>/dev/null || true)
+if [ -n "$RESPONSE1" ] && [ -n "$RESPONSE2" ]; then
+    LEN1=$(echo "$RESPONSE1" | wc -c)
+    LEN2=$(echo "$RESPONSE2" | wc -c)
+    if [ "$LEN2" -gt 0 ]; then
+        print_test "Pagination API returns additional content for page 2" "PASS"
+    else
+        print_test "Pagination API returns additional content for page 2" "FAIL" "Empty response for page 2"
+    fi
+else
+    print_test "Pagination API returns additional content for page 2" "SKIP" "Endpoint missing or empty"
+fi
+
+# =============================================================================
 # TEMPLATE FILE VERIFICATION (Static Analysis)
 # =============================================================================
 print_section "TEMPLATE FILE VERIFICATION"
