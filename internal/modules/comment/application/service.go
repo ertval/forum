@@ -143,3 +143,12 @@ func (s *Service) ListCommentsByUserPaginated(ctx context.Context, userPublicID 
 	// Call the repository to get comments by user ID with pagination
 	return s.commentRepo.ListByUserPaginated(ctx, user.ID, limit, offset)
 }
+
+// CountCommentsByUser returns the number of comments made by a user.
+func (s *Service) CountCommentsByUser(ctx context.Context, userPublicID string) (int, error) {
+	user, err := s.userService.GetByPublicID(ctx, userPublicID)
+	if err != nil {
+		return 0, fmt.Errorf("user not found: %w", err)
+	}
+	return s.commentRepo.CountByUser(ctx, user.ID)
+}

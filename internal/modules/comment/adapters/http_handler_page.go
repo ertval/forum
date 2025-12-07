@@ -28,7 +28,7 @@ func (h *HTTPHandler) RegisterPageRoutes(router *http.ServeMux) {
 // MyCommentsPage handles the page that displays all comments made by the current user.
 func (h *HTTPHandler) MyCommentsPage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	const initialLimit = 20
+	const initialLimit = 12
 
 	// Get current user if logged in
 	var currentUser interface{}
@@ -180,10 +180,10 @@ func (h *HTTPHandler) MyCommentsPage(w http.ResponseWriter, r *http.Request) {
 		"TotalComments":     0,
 	}
 
-	// Best-effort: fetch total comment count for the user to display counter
+	// Use efficient count API to get total comments for user
 	if h.commentService != nil {
-		if allComments, err := h.commentService.ListCommentsByUser(ctx, userPublicID); err == nil {
-			data["TotalComments"] = len(allComments)
+		if total, err := h.commentService.CountCommentsByUser(ctx, userPublicID); err == nil {
+			data["TotalComments"] = total
 		}
 	}
 
@@ -233,7 +233,7 @@ func (h *HTTPHandler) LoadMoreCommentsAPI(w http.ResponseWriter, r *http.Request
 	}
 
 	// Parse pagination parameters
-	limit := 20
+	limit := 12
 	offset := 0
 
 	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {

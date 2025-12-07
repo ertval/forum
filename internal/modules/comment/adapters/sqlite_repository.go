@@ -202,3 +202,13 @@ func (r *SQLiteCommentRepository) ListByUserPaginated(ctx context.Context, userI
 
 	return comments, nil
 }
+
+// CountByUser returns the total number of comments made by the given internal user ID.
+func (r *SQLiteCommentRepository) CountByUser(ctx context.Context, userID int) (int, error) {
+	row := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM comments WHERE author_id = ?`, userID)
+	var total int
+	if err := row.Scan(&total); err != nil {
+		return 0, err
+	}
+	return total, nil
+}

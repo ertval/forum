@@ -78,6 +78,10 @@ func (m *mockPostService) ListPosts(ctx context.Context, filter postDomain.PostF
 	return []*postDomain.Post{}, nil
 }
 
+func (m *mockPostService) CountPosts(ctx context.Context, filter postDomain.PostFilter) (int, error) {
+	return 0, nil
+}
+
 func (m *mockPostService) MaxImageSize() int64 {
 	return config.DefaultMaxImageSize
 }

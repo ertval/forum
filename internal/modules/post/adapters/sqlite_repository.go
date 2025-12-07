@@ -445,6 +445,77 @@ func (r *SQLitePostRepository) List(ctx context.Context, filter domain.PostFilte
 	return posts, nil
 }
 
+// Count returns the total number of posts matching the given filter.
+func (r *SQLitePostRepository) Count(ctx context.Context, filter domain.PostFilter) (int, error) {
+	query := `
+		SELECT COUNT(DISTINCT p.id) as total
+		FROM posts p
+		LEFT JOIN users u ON p.author_id = u.id
+	`
+
+	var conditions []string
+	var args []interface{}
+
+	if len(filter.Categories) > 0 {
+		query += `
+		LEFT JOIN post_categories pc ON p.id = pc.post_id
+		LEFT JOIN categories c ON pc.category_id = c.id
+		`
+		conditions = append(conditions, "c.name IN (?"+repeatPlaceholders(len(filter.Categories)-1)+")")
+		for _, cat := range filter.Categories {
+			args = append(args, cat)
+		}
+	}
+
+	if filter.UserID != "" {
+		conditions = append(conditions, "u.public_id = ?")
+		args = append(args, filter.UserID)
+	}
+
+	if filter.LikedByUserID != "" {
+		query += `
+		INNER JOIN reactions r ON p.id = r.target_id
+		INNER JOIN users liked_user ON r.user_id = liked_user.id
+		`
+		conditions = append(conditions, "liked_user.public_id = ? AND r.target_type = 'post' AND r.type = 'like'")
+		args = append(args, filter.LikedByUserID)
+	}
+
+	if filter.CommenterID != "" {
+		query += `
+		INNER JOIN comments cmt ON p.id = cmt.post_id
+		INNER JOIN users cmt_user ON cmt.author_id = cmt_user.id
+		`
+		conditions = append(conditions, "cmt_user.public_id = ?")
+		args = append(args, filter.CommenterID)
+	}
+
+	if filter.DateFilter != "" && filter.DateFilter != "all" {
+		switch filter.DateFilter {
+		case "today":
+			conditions = append(conditions, "DATE(p.created_at) = DATE('now')")
+		case "week":
+			conditions = append(conditions, "p.created_at >= DATE('now', '-7 days')")
+		case "month":
+			conditions = append(conditions, "p.created_at >= DATE('now', '-30 days')")
+		}
+	}
+
+	if len(conditions) > 0 {
+		query += " WHERE " + conditions[0]
+		for i := 1; i < len(conditions); i++ {
+			query += " AND " + conditions[i]
+		}
+	}
+
+	row := r.db.QueryRowContext(ctx, query, args...)
+	var total int
+	if err := row.Scan(&total); err != nil {
+		return 0, err
+	}
+	return total, nil
+}
+
 // getPostCategories retrieves category names for a specific post.
 func (r *SQLitePostRepository) getPostCategories(ctx context.Context, postID int) ([]string, error) {
 	query := `

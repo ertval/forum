@@ -29,4 +29,6 @@ type CommentRepository interface {
 
 	// ListByUserPaginated retrieves comments made by a user with limit and offset.
 	ListByUserPaginated(ctx context.Context, userID int, limit, offset int) ([]*domain.Comment, error)
+	// CountByUser returns the total number of comments made by a specific user.
+	CountByUser(ctx context.Context, userID int) (int, error)
 }

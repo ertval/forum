@@ -425,7 +425,7 @@ func (h *HTTPHandler) ListPostsAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Parse query parameters
 	filter := postDomain.PostFilter{
-		Limit:  50, // Default limit
+		Limit:  12, // Default limit
 		Offset: 0,
 	}
 
@@ -499,7 +499,7 @@ func (h *HTTPHandler) LoadMorePostsAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Parse query parameters
 	filter := postDomain.PostFilter{
-		Limit:  20, // Load 20 posts at a time
+		Limit:  12, // Load 12 posts at a time
 		Offset: 0,
 	}
 

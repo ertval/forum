@@ -19,6 +19,7 @@ type mockPostRepository struct {
 	listFunc            func(ctx context.Context, filter domain.PostFilter) ([]*domain.Post, error)
 	updateImagePathFunc func(ctx context.Context, postID string, imagePath string) error
 	getImagePathFunc    func(ctx context.Context, postID string) (string, error)
+	countFunc           func(ctx context.Context, filter domain.PostFilter) (int, error)
 }
 
 func (m *mockPostRepository) Create(ctx context.Context, post *domain.Post) error {
@@ -68,6 +69,13 @@ func (m *mockPostRepository) GetImagePath(ctx context.Context, postID string) (s
 		return m.getImagePathFunc(ctx, postID)
 	}
 	return "", nil
+}
+
+func (m *mockPostRepository) Count(ctx context.Context, filter domain.PostFilter) (int, error) {
+	if m.countFunc != nil {
+		return m.countFunc(ctx, filter)
+	}
+	return 0, nil
 }
 
 type mockCategoryRepository struct {

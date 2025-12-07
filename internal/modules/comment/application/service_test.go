@@ -110,6 +110,16 @@ func (m *MockCommentRepository) ListByUserPaginated(ctx context.Context, userID 
 	return result[offset:end], nil
 }
 
+func (m *MockCommentRepository) CountByUser(ctx context.Context, userID int) (int, error) {
+	cnt := 0
+	for _, c := range m.comments {
+		if c.UserID == userID {
+			cnt++
+		}
+	}
+	return cnt, nil
+}
+
 // MockUserService implements a minimal UserService for testing
 type MockUserService struct {
 	getByPublicIDFn func(ctx context.Context, publicID string) (*userDomain.User, error)
@@ -180,6 +190,10 @@ func (m *MockUserService) DecrementCommentCount(ctx context.Context, userID int)
 
 // MockPostService implements PostService for testing
 type MockPostService struct{}
+
+func (m *MockPostService) CountPosts(ctx context.Context, filter postDomain.PostFilter) (int, error) {
+	return 0, nil
+}
 
 func (m *MockPostService) GetPost(ctx context.Context, publicID string) (*postDomain.Post, error) {
 	// For testing, return a mock post

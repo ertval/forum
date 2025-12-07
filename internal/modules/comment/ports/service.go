@@ -29,4 +29,6 @@ type CommentService interface {
 
 	// ListCommentsByUserPaginated retrieves comments made by a user with pagination.
 	ListCommentsByUserPaginated(ctx context.Context, userPublicID string, limit, offset int) ([]*domain.Comment, error)
+	// CountCommentsByUser returns the total number of comments for a given user.
+	CountCommentsByUser(ctx context.Context, userPublicID string) (int, error)
 }

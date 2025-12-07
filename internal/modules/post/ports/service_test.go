@@ -44,6 +44,10 @@ func (m *mockPostService) ListPosts(ctx context.Context, filter domain.PostFilte
 	return nil, nil
 }
 
+func (m *mockPostService) CountPosts(ctx context.Context, filter domain.PostFilter) (int, error) {
+	return 0, nil
+}
+
 func (m *mockPostService) UpdatePostImage(ctx context.Context, postID string, image []byte, removeImage bool) error {
 	return nil
 }
@@ -68,6 +72,10 @@ func (m *mockPostRepository) Delete(ctx context.Context, id string) error {
 
 func (m *mockPostRepository) List(ctx context.Context, filter domain.PostFilter) ([]*domain.Post, error) {
 	return nil, nil
+}
+
+func (m *mockPostRepository) Count(ctx context.Context, filter domain.PostFilter) (int, error) {
+	return 0, nil
 }
 
 func TestPostServiceInterfaceMethods(t *testing.T) {
