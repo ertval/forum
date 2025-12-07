@@ -209,6 +209,12 @@ func (m *MockSessionRepository) DeleteExpired(ctx context.Context) error {
 	return nil
 }
 
+func (m *MockSessionRepository) ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error {
+	// Atomically replace: delete all sessions for user, then create new one
+	m.DeleteByUserID(ctx, userID)
+	return m.Create(ctx, newSession)
+}
+
 func TestService_Register(t *testing.T) {
 	ctx := context.Background()
 	mockUserService := &MockUserService{}

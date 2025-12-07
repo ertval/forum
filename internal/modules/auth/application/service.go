@@ -119,6 +119,8 @@ func (s *Service) Register(ctx context.Context, email, username, password string
 
 // Login authenticates a user with email and password.
 // It validates credentials and creates a new session on success.
+// This method uses atomic session replacement to ensure only one session exists per user,
+// preventing race conditions when concurrent logins occur.
 func (s *Service) Login(ctx context.Context, email, password string) (*domain.Session, error) {
 	// 1. Validate input
 	creds := &domain.Credentials{Email: email, Password: password}
@@ -143,14 +145,7 @@ func (s *Service) Login(ctx context.Context, email, password string) (*domain.Se
 		return nil, domain.ErrInvalidCredentials
 	}
 
-	// 4. If valid, delete any existing sessions for this user (one session per user)
-	err = s.sessionRepo.DeleteByUserID(ctx, user.ID)
-	if err != nil {
-		// If we can't delete existing sessions, continue anyway
-		// This might result in multiple active sessions, but login should still work
-	}
-
-	// 5. Create new session
+	// 4. Generate session token
 	sessionToken, err := s.generateSessionToken()
 	if err != nil {
 		return nil, err
@@ -166,7 +161,9 @@ func (s *Service) Login(ctx context.Context, email, password string) (*domain.Se
 		UserAgent: "", // Will be set from request in the HTTP handler
 	}
 
-	err = s.sessionRepo.Create(ctx, session)
+	// 5. Atomically replace all existing sessions with the new one
+	// This prevents race conditions where concurrent logins could create multiple sessions
+	err = s.sessionRepo.ReplaceUserSession(ctx, user.ID, session)
 	if err != nil {
 		return nil, err
 	}

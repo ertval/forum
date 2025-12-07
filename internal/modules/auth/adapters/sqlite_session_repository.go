@@ -167,3 +167,63 @@ func (r *SQLiteSessionRepository) DeleteExpired(ctx context.Context) error {
 	_, err := r.db.ExecContext(ctx, query)
 	return err
 }
+
+// ReplaceUserSession atomically replaces all sessions for a user with a new session.
+// This uses a database transaction to ensure the delete and create are atomic,
+// preventing race conditions where concurrent logins could create multiple sessions.
+func (r *SQLiteSessionRepository) ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error {
+	// Start a transaction to ensure atomicity
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	// Defer rollback - will be no-op if transaction is committed
+	defer tx.Rollback()
+
+	// Step 1: Delete all existing sessions for this user within the transaction
+	deleteQuery := `DELETE FROM sessions WHERE user_id = ?`
+	_, err = tx.ExecContext(ctx, deleteQuery, userID)
+	if err != nil {
+		return err
+	}
+
+	// Step 2: Generate public UUID if not already set
+	if newSession.PublicID == "" {
+		publicID, err := uuid.NewV4()
+		if err != nil {
+			return err
+		}
+		newSession.PublicID = publicID.String()
+	}
+
+	// Step 3: Insert the new session within the same transaction
+	insertQuery := `INSERT INTO sessions (public_id, user_id, token, expires_at, created_at, ip_address, user_agent) 
+              VALUES (?, ?, ?, ?, ?, ?, ?)`
+
+	result, err := tx.ExecContext(ctx, insertQuery,
+		newSession.PublicID,
+		newSession.UserID,
+		newSession.Token,
+		newSession.ExpiresAt,
+		newSession.CreatedAt,
+		newSession.IPAddress,
+		newSession.UserAgent)
+
+	if err != nil {
+		return err
+	}
+
+	// Get the auto-generated internal ID
+	id, err := result.LastInsertId()
+	if err != nil {
+		return err
+	}
+	newSession.ID = int(id)
+
+	// Step 4: Commit the transaction - this makes both operations permanent atomically
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+
+	return nil
+}

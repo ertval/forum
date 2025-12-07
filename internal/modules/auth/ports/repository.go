@@ -38,4 +38,11 @@ type SessionRepository interface {
 	// DeleteExpired removes all expired sessions from the repository.
 	// This should be called periodically to clean up old sessions.
 	DeleteExpired(ctx context.Context) error
+
+	// ReplaceUserSession atomically replaces all sessions for a user with a new session.
+	// This operation is transactional: it deletes all existing sessions for the user
+	// and creates a new session in a single atomic operation.
+	// This prevents race conditions where concurrent logins could create multiple sessions.
+	// Returns the created session with ID populated, or an error if the operation fails.
+	ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error
 }

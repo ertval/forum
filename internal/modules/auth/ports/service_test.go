@@ -107,6 +107,13 @@ func (m *MockSessionRepository) DeleteExpired(ctx context.Context) error {
 	return nil
 }
 
+func (m *MockSessionRepository) ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error {
+	// Delete all existing sessions for user
+	m.DeleteByUserID(ctx, userID)
+	// Create the new session
+	return m.Create(ctx, newSession)
+}
+
 // This test file verifies that the interface is properly defined and can be implemented
 func TestAuthServiceInterface(t *testing.T) {
 	// This test ensures that the AuthService interface is properly defined
@@ -239,6 +246,12 @@ func verifySessionRepositoryInterface(repo SessionRepository, ctx context.Contex
 		// Expected to be not implemented in mock
 	}
 
+	// Test ReplaceUserSession method
+	err = repo.ReplaceUserSession(ctx, 1, session)
+	if err != nil {
+		// Expected to be not implemented in mock
+	}
+
 	_ = sessions // Use the variable to avoid unused variable warning
 
 	return err
@@ -279,5 +292,9 @@ func (m *mockSessionRepository) DeleteByUserID(ctx context.Context, userID int) 
 }
 
 func (m *mockSessionRepository) DeleteExpired(ctx context.Context) error {
+	return nil
+}
+
+func (m *mockSessionRepository) ReplaceUserSession(ctx context.Context, userID int, newSession *domain.Session) error {
 	return nil
 }
