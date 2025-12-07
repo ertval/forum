@@ -262,12 +262,12 @@ create_test_images() {
     
     debug_log "Created GIF: $(ls -la "$TEST_DIR/test.gif")"
     
-    # Create an oversized file (>20MB) - we'll create a ~21MB file
-    # First create a valid PNG header, then pad with zeros
-    info_log "Creating oversized test file (~21MB)..."
+    # Create an oversized file (20.5MB = 20,500,000 bytes) to test the 20MB limit
+    # Using decimal MB (1000*1000) to match user expectations and config
+    info_log "Creating oversized test file (20.5MB)..."
     cp "$TEST_DIR/test.png" "$TEST_DIR/test_large.png"
-    # Append ~21MB of data to exceed the 20MB limit
-    dd if=/dev/zero bs=1M count=21 >> "$TEST_DIR/test_large.png" 2>/dev/null
+    # Append 20.5MB of data to exceed the 20MB limit
+    dd if=/dev/zero bs=1000 count=20500 >> "$TEST_DIR/test_large.png" 2>/dev/null
     
     debug_log "Created oversized PNG: $(ls -lh "$TEST_DIR/test_large.png")"
     

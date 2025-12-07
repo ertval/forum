@@ -112,8 +112,9 @@ create_test_images() {
     # Create a minimal GIF (1x1 pixel)
     printf 'GIF89a\x01\x00\x01\x00\x80\x00\x00\xff\xff\xff\x00\x00\x00!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;' > "$TEST_IMAGES_DIR/test.gif"
     
-    # Create a large file (>20MB) for testing size limit
-    dd if=/dev/zero of="$TEST_IMAGES_DIR/large.png" bs=1M count=21 2>/dev/null
+    # Create a large file (20.5MB = 20,500,000 bytes) for testing size limit
+    # Using decimal MB (1000*1000) to match user expectations and config
+    dd if=/dev/zero of="$TEST_IMAGES_DIR/large.png" bs=1000 count=20500 2>/dev/null
     # Add PNG header to make it look like a PNG
     printf '\x89PNG' | dd of="$TEST_IMAGES_DIR/large.png" bs=1 count=4 conv=notrunc 2>/dev/null
     

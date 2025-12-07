@@ -79,7 +79,7 @@ type SecurityConfig struct {
 
 // UploadConfig contains file upload settings.
 type UploadConfig struct {
-	MaxSize      int64    // Maximum file size in bytes (default: 20MB)
+	MaxSize      int64    // Maximum file size in bytes (default: 20MB = 20,000,000 bytes)
 	AllowedTypes []string // Allowed file types (JPEG, PNG, GIF)
 	UploadDir    string   // Upload directory path
 }
@@ -147,7 +147,9 @@ func Load() (*Config, error) {
 	cfg.Security.RateLimitWindow = getEnvDuration("RATE_LIMIT_WINDOW", time.Minute)
 	cfg.Security.MinPasswordLength = getEnvInt("MIN_PASSWORD_LENGTH", 8)
 
-	cfg.Upload.MaxSize = int64(getEnvInt("UPLOAD_MAX_SIZE_MB", 20)) * 1024 * 1024
+	// Use 1000 * 1000 for decimal MB (as users expect), not 1024 * 1024 (MiB)
+	// This ensures a 20.5 MB file is rejected, not accepted
+	cfg.Upload.MaxSize = int64(getEnvInt("UPLOAD_MAX_SIZE_MB", 20)) * 1000 * 1000
 	cfg.Upload.AllowedTypes = []string{"image/jpeg", "image/png", "image/gif"}
 	cfg.Upload.UploadDir = getEnvString("UPLOAD_DIR", "./static/uploads")
 

@@ -113,20 +113,34 @@ start_server() {
 cleanup() {
     echo ""
     echo -e "${YELLOW}--- CLEANUP ---${NC}"
+    echo ""
+    
+    # Re-login to get a fresh session for cleanup (in case session expired during tests)
+    if [ -n "$SESSION_COOKIE" ] || [ ${#CREATED_POSTS[@]} -gt 0 ]; then
+        RESPONSE=$(curl -s -i -X POST "$BASE_URL/api/auth/login" \
+            -H "Content-Type: application/json" \
+            -d "{\"email\":\"$TEST_EMAIL\",\"password\":\"$TEST_PASSWORD\"}" 2>/dev/null)
+        CLEANUP_SESSION=$(extract_session_cookie "$RESPONSE")
+        
+        if [ -n "$CLEANUP_SESSION" ]; then
+            # Delete created posts via API (this will cascade delete comments and reactions)
+            for post_id in "${CREATED_POSTS[@]}"; do
+                if [ -n "$post_id" ]; then
+                    curl -s -X DELETE "$BASE_URL/api/posts/$post_id" \
+                        -H "Cookie: session_token=$CLEANUP_SESSION" > /dev/null 2>&1 || true
+                fi
+            done
+        fi
+    fi
     
     # Clean up test users from database directly
+    if [ ${#CREATED_USERS[@]} -gt 0 ]; then
+        echo "Cleaning up ${#CREATED_USERS[@]} test user(s)..."
+    fi
     for username in "${CREATED_USERS[@]}"; do
         if [ -n "$username" ]; then
             sqlite3 "$DB_PATH" "DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE username='$username');" 2>/dev/null || true
             sqlite3 "$DB_PATH" "DELETE FROM users WHERE username='$username';" 2>/dev/null || true
-        fi
-    done
-    
-    # Delete created posts
-    for post_id in "${CREATED_POSTS[@]}"; do
-        if [ -n "$post_id" ] && [ -n "$SESSION_COOKIE" ]; then
-            curl -s -X DELETE "$BASE_URL/api/posts/$post_id" \
-                -H "Cookie: session_token=$SESSION_COOKIE" > /dev/null 2>&1 || true
         fi
     done
     
