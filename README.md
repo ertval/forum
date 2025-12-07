@@ -2,7 +2,7 @@
 
 A modern web forum built with Go, following Hexagonal Architecture principles. Clean, testable, idiomatic Go code organized as a Modular Monolith.
 
-**Current status**: MVP Core Features - 100% Complete. All core modules (Authentication, User Management, Posts, Categories, Comments, and Reactions) are fully implemented with unit and integration tests. Platform infrastructure (config, database migrations, logging, HTTP server, health checks, upload handling, caching, and validator) is complete. Optional modules (moderation, notification) remain scaffolded. See `docs/IMPLEMENTATION_ROADMAP.md` for detailed progress.
+**Current status**: MVP Core Features - Nearly Complete. All core modules (Authentication, User Management, Posts, Categories, Comments) are fully implemented with comprehensive unit and integration tests. Reactions are partially implemented (counts display, database tracking works, but API endpoints pending). Platform infrastructure (config, database migrations, logging, HTTP server, health checks, upload handling, caching, validator, security features) is complete. Optional modules (moderation, notification) remain scaffolded. See `docs/IMPLEMENTATION_ROADMAP.md` for detailed progress.
 
 ## Features
 
@@ -44,19 +44,20 @@ A modern web forum built with Go, following Hexagonal Architecture principles. C
   - Empty comments rejected
   - Threaded comment display
 
-- **Reactions** ✅
-  - Like/dislike posts and comments
-  - Toggle reactions (can't like and dislike simultaneously)
-  - Reaction counts visible to all
+- **Reactions** 🔶 (Partial)
+  - Reaction counts displayed for posts and comments
+  - Database tracking of likes/dislikes
   - Filter posts by user's liked posts
+  - ⚠️ API endpoints for adding/removing reactions return 501 (pending implementation)
 
 ### Security ✅
 
 - **HTTPS/TLS** - TLS 1.2+ with strong cipher suites (AEAD)
 - **Rate Limiting** - Per-IP request throttling middleware
-- **Input Validation** - Email format, password strength, data sanitization
-- **Secure Sessions** - UUID tokens, server-side storage, secure cookies
+- **Input Validation** - Email format, password strength, username validation (2-50 chars, proper capitalization)
+- **Secure Sessions** - UUID tokens, server-side storage, secure cookies, race condition protection
 - **Security Headers** - CSP, X-Frame-Options, HSTS, X-XSS-Protection, Referrer-Policy, Permissions-Policy
+- **Image Upload Security** - Magic bytes validation, size limits (20MB configurable), secure UUID filenames
 - **Certificate Generation** - Script for self-signed certificates (`scripts/generate_certs.sh`)
 
 ### Optional Features
@@ -354,13 +355,15 @@ All JSON API endpoints follow the pattern: `/api/{module}/{action}`
 - `GET /api/comments/posts/{post_id}` - List comments for post (public)
   - Returns: 200 OK with array of comments
 
-### Reactions (Scaffolded)
+### Reactions (Partially Implemented)
 
-- `POST /api/reactions` - Add/toggle reaction
+**Note**: These endpoints currently return 501 Not Implemented. Reaction counts are displayed in the UI and tracked in the database, but interactive like/dislike functionality is pending.
+
+- `POST /api/reactions` - Add/toggle reaction (NOT IMPLEMENTED)
   - Body: `{"target_type": "post|comment", "target_id": "<uuid>", "type": "like|dislike"}`
-- `DELETE /api/reactions` - Remove reaction
-- `GET /api/reactions/{target_type}/{target_id}` - Get reactions for target
-- `GET /api/reactions/{target_type}/{target_id}/count` - Count reactions
+- `DELETE /api/reactions` - Remove reaction (NOT IMPLEMENTED)
+- `GET /api/reactions/{target_type}/{target_id}` - Get reactions for target (NOT IMPLEMENTED)
+- `GET /api/reactions/{target_type}/{target_id}/count` - Count reactions (NOT IMPLEMENTED)
 
 ### Users (Planned / Partially Implemented)
 

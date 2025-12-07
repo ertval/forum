@@ -7,17 +7,21 @@ Fast path to functional forum MVP following core requirements, then complete rem
 **Project Phase**: Production-ready MVP — core features complete, all tests pass.
 
 ### ✅ Completed Features
-- **Platform layer**: config, database (SQLite), logger, httpserver, errors, validator, upload
-- **Auth module**: Registration, login, sessions (one per user), logout, session validation
-- **User module**: Domain, repository, stats (post/comment counts cached in users table)
-- **Post module**: Full CRUD, categories, filtering (category, user, liked posts, date range)
+- **Platform layer**: config, database (SQLite with auto-migrations), logger, httpserver, errors, validator, upload, cache
+- **Auth module**: Registration, login, sessions (one per user with race protection), logout, session validation
+- **User module**: Domain, repository, stats (post/comment/reaction counts cached), user profiles, activity tracking
+- **Post module**: Full CRUD, categories, filtering (category, user, liked posts, date range), image upload/removal
 - **Comment module**: Full CRUD with ownership validation, pagination for "My Comments" page
-- **Image upload**: PNG/JPEG/GIF support, 20MB limit, validation, persistence
+- **Image upload**: PNG/JPEG/GIF support, 20MB limit (configurable), magic bytes validation, secure UUID filenames, automatic cleanup
 - **Filtering**: By category, My Posts, Liked Posts, date range (today/week/month/all)
-- **UI Enhancements**: Hover effects on reaction buttons, "Show More" pagination for comments
+- **Security**: TLS 1.2+, rate limiting, security headers (CSP, HSTS, etc.), session race protection, input validation
+- **Testing**: Comprehensive unit, integration, and E2E test coverage with audit scripts
+- **UI Enhancements**: Hover effects on reaction buttons, "Show More" pagination for comments, responsive design
 
-### ⚠️ Scaffolded (Needs Implementation)
-- **Reaction module**: Routes defined, but handlers return 501 Not Implemented
+### 🔶 Partially Implemented
+- **Reaction module**: Counts displayed in UI, database tracking works, but API endpoints (like/dislike actions) return 501 Not Implemented
+
+### ⚠️ Scaffolded (Minimal Implementation)
 - **Moderation module**: Domain/ports/adapters structure exists, minimal implementation
 - **Notification module**: Domain/ports/adapters structure exists, minimal implementation
 
@@ -95,18 +99,23 @@ Fast path to functional forum MVP following core requirements, then complete rem
 
 ## PART 2: REMAINING FEATURES
 
-### Phase 8: Reactions ⚠️ SCAFFOLDED
-**Status**: Routes defined, handlers return 501 Not Implemented
+### Phase 8: Reactions 🔶 PARTIALLY COMPLETE
+**Status**: Database and display working, API endpoints not implemented
+
+**Completed**:
+- [x] Reaction counts displayed in post listings and detail pages
+- [x] Database tracking of reactions (likes/dislikes)
+- [x] UI buttons present in templates
+- [x] Repository layer implemented
 
 **Remaining Work**:
 - [ ] Implement React service method (toggle logic)
 - [ ] Implement CountReactions service method
-- [ ] Implement AddReactionAPI handler
-- [ ] Implement RemoveReactionAPI handler
-- [ ] Implement GetReactionsAPI handler
-- [ ] Implement CountReactionsAPI handler
-- [ ] Add reaction buttons to post detail template
-- [ ] Add reaction buttons to comments
+- [ ] Implement AddReactionAPI handler (currently returns 501)
+- [ ] Implement RemoveReactionAPI handler (currently returns 501)
+- [ ] Implement GetReactionsAPI handler (currently returns 501)
+- [ ] Implement CountReactionsAPI handler (currently returns 501)
+- [ ] Connect UI buttons to API endpoints
 
 **Time Estimate**: 1-2 days
 
@@ -146,6 +155,9 @@ Fast path to functional forum MVP following core requirements, then complete rem
 - [x] HTTPS/TLS configuration (TLS 1.2+, strong cipher suites)
 - [x] Rate limiting middleware (per-IP/per-user)
 - [x] Security headers (CSP, HSTS, X-Frame-Options, X-XSS-Protection, Referrer-Policy)
+- [x] Session race condition protection (multi-layered with mutex and DB constraints)
+- [x] Input validation and sanitization
+- [x] Secure image upload validation (magic bytes, size limits)
 - [x] Certificate generation script (`scripts/generate_certs.sh`)
 - [x] Security headers tests
 
@@ -159,7 +171,7 @@ Fast path to functional forum MVP following core requirements, then complete rem
 | user | ✅ | ✅ | ✅ | ✅ | ✅ | Complete |
 | post | ✅ | ✅ | ✅ | ✅ | ✅ | Complete |
 | comment | ✅ | ✅ | ✅ | ✅ | ✅ | Complete |
-| reaction | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | Scaffolded |
+| reaction | ✅ | ✅ | 🔶 | 🔶 | ⚠️ | Partial (DB/Display OK, API pending) |
 | moderation | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | Scaffolded |
 | notification | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | Scaffolded |
 
@@ -167,8 +179,9 @@ Fast path to functional forum MVP following core requirements, then complete rem
 
 ## Technical Debt & Known Issues
 
-1. **Reaction module incomplete**: Handlers return 501, needs full implementation
+1. **Reaction API endpoints incomplete**: Handlers return 501 Not Implemented (display and database tracking work)
 2. **CSRF protection**: Should add CSRF tokens for state-changing operations (optional enhancement)
+3. **OAuth integration**: OAuth providers (Google, GitHub) scaffolded but not fully implemented
 
 ---
 
