@@ -113,9 +113,6 @@
                 loadMoreBtn.textContent = 'Show More';
                 loadMoreBtn.disabled = false;
 
-                // Update user stats after loading more comments
-                await updateUserStats();
-
                 // If we received less than BATCH_SIZE, there are no more comments
                 if (comments.length < BATCH_SIZE) {
                     loadMoreBtn.textContent = 'No more comments';

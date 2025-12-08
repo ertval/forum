@@ -106,7 +106,7 @@
             return await response.json();
         }
 
-        const BATCH_SIZE = 20; // load 20 posts per click
+        const BATCH_SIZE = 12; // load 12 posts per click
 
         // Load more (single page load)
         async function loadMorePosts() {
@@ -177,9 +177,6 @@
 
                 loadMoreBtn.textContent = 'Show More';
                 loadMoreBtn.disabled = false;
-
-                // Update user stats after loading more posts
-                await updateUserStats();
             } catch (err) {
                 console.error('Error loading more posts:', err);
                 loadMoreBtn.textContent = 'Show More';

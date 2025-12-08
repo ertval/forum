@@ -499,8 +499,15 @@ func (h *HTTPHandler) LoadMorePostsAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Parse query parameters
 	filter := postDomain.PostFilter{
-		Limit:  12, // Load 12 posts at a time
+		Limit:  12, // Default: Load 12 posts at a time
 		Offset: 0,
+	}
+
+	// Limit parameter (if provided by client, capped at 100 for safety)
+	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
+		if limit, err := strconv.Atoi(limitStr); err == nil && limit > 0 && limit <= 100 {
+			filter.Limit = limit
+		}
 	}
 
 	// Category filter
