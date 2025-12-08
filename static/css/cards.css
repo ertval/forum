@@ -176,16 +176,3 @@
         position: static;
     }
 }
-
-/* Explicit sticky behavior for sidebar cards on larger screens */
-@media (min-width: 769px) {
-    .filters,
-    .user-card {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 100px; /* leave room for header */
-        align-self: flex-start;
-        max-height: calc(100vh - 120px);
-        overflow: auto;
-    }
-}

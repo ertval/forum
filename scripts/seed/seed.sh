@@ -85,6 +85,48 @@ echo ""
 echo "Seeding database with test data..."
 sqlite3 "$DB_PATH" < "$SEED_FILE"
 
+# Create placeholder images for supported upload types so seeded posts
+# referencing images have valid files to point to. Files are created in
+# the project's `static/uploads/` directory using minimal valid image bytes.
+UPLOAD_DIR="${PROJECT_ROOT}/static/uploads"
+mkdir -p "$UPLOAD_DIR"
+
+echo "Ensuring placeholder images exist in: $UPLOAD_DIR"
+
+# PNG (1x1)
+if [ ! -f "$UPLOAD_DIR/seed-placeholder.png" ]; then
+    cat <<'PNG' | base64 --decode > "$UPLOAD_DIR/seed-placeholder.png"
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=
+PNG
+    chmod 0644 "$UPLOAD_DIR/seed-placeholder.png"
+    echo "Created seed-placeholder.png"
+else
+    echo "seed-placeholder.png already exists"
+fi
+
+# GIF (1x1)
+if [ ! -f "$UPLOAD_DIR/seed-placeholder.gif" ]; then
+    cat <<'GIF' | base64 --decode > "$UPLOAD_DIR/seed-placeholder.gif"
+R0lGODdhAQABAIABAP///wAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==
+GIF
+    chmod 0644 "$UPLOAD_DIR/seed-placeholder.gif"
+    echo "Created seed-placeholder.gif"
+else
+    echo "seed-placeholder.gif already exists"
+fi
+
+# JPEG (small valid JPEG)
+if [ ! -f "$UPLOAD_DIR/seed-placeholder.jpg" ]; then
+    cat <<'JPG' | base64 --decode > "$UPLOAD_DIR/seed-placeholder.jpg"
+/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAREBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAAQABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAGf/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPwD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/AFP/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/AFP/2Q==
+JPG
+    chmod 0644 "$UPLOAD_DIR/seed-placeholder.jpg"
+    echo "Created seed-placeholder.jpg"
+else
+    echo "seed-placeholder.jpg already exists"
+fi
+
+
 if [ $? -eq 0 ]; then
     echo ""
     echo -e "${GREEN}✓ Database seeded successfully!${NC}"

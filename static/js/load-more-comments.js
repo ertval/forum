@@ -92,14 +92,19 @@
 
                 offset += comments.length;
 
-                // Update button data-offset and page counter if present
+                // Update button data-offset and page counter (robustly)
                 try {
                     loadMoreBtn.setAttribute('data-offset', offset);
-                    const counter = document.getElementById('comments-counter');
-                    const totalAttr = loadMoreBtn.getAttribute('data-total');
-                    const total = totalAttr ? parseInt(totalAttr) : null;
+
+                    // Prefer a counter element that's colocated with the button
+                    const container = loadMoreBtn.closest('.load-more-container');
+                    let counter = container ? container.querySelector('.pagination-counter') : null;
+                    if (!counter) counter = document.getElementById('comments-counter');
+
                     if (counter) {
-                        counter.textContent = total ? `${offset}/${total}` : `${offset}`;
+                        const parts = counter.textContent.split('/').map(s => s.trim());
+                        const totalPart = parts.length > 1 ? parts[1] : null;
+                        counter.textContent = totalPart ? `${offset}/${totalPart}` : `${offset}`;
                     }
                 } catch (e) {
                     // ignore
@@ -107,6 +112,9 @@
 
                 loadMoreBtn.textContent = 'Show More';
                 loadMoreBtn.disabled = false;
+
+                // Update user stats after loading more comments
+                await updateUserStats();
 
                 // If we received less than BATCH_SIZE, there are no more comments
                 if (comments.length < BATCH_SIZE) {

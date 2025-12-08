@@ -55,10 +55,8 @@ func (s *Service) CreateComment(ctx context.Context, postPublicID string, userID
 		return nil, err
 	}
 
-	// Increment user's comment count asynchronously (non-blocking)
-	go func() {
-		_ = s.userService.IncrementCommentCount(context.Background(), userID)
-	}()
+	// Note: comment_count is automatically incremented by database trigger
+	// (see migration 009_user_add_counter_triggers.sql)
 
 	return comment, nil
 }
@@ -96,21 +94,13 @@ func (s *Service) UpdateComment(ctx context.Context, commentPublicID string, con
 
 // DeleteComment deletes a comment.
 func (s *Service) DeleteComment(ctx context.Context, commentPublicID string) error {
-	// Get the comment first to retrieve the user ID
-	comment, err := s.commentRepo.GetByPublicID(ctx, commentPublicID)
-	if err != nil {
-		return err
-	}
-
 	// Delete the comment
 	if err := s.commentRepo.DeleteByPublicID(ctx, commentPublicID); err != nil {
 		return err
 	}
 
-	// Decrement user's comment count asynchronously (non-blocking)
-	go func() {
-		_ = s.userService.DecrementCommentCount(context.Background(), comment.UserID)
-	}()
+	// Note: comment_count is automatically decremented by database trigger
+	// (see migration 009_user_add_counter_triggers.sql)
 
 	return nil
 }

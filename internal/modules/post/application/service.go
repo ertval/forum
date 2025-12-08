@@ -127,10 +127,8 @@ func (s *Service) CreatePost(ctx context.Context, userID int, title, content str
 		return nil, err
 	}
 
-	// Increment user's post count asynchronously (non-blocking)
-	go func() {
-		_ = s.userService.IncrementPostCount(context.Background(), userID)
-	}()
+	// Note: post_count is automatically incremented by database trigger
+	// (see migration 009_user_add_counter_triggers.sql)
 
 	return post, nil
 }
@@ -173,12 +171,6 @@ func (s *Service) UpdatePost(ctx context.Context, postID string, title, content 
 
 // DeletePost deletes a post.
 func (s *Service) DeletePost(ctx context.Context, postID string) error {
-	// Get the post first to retrieve the user ID and image path
-	post, err := s.postRepo.GetByID(ctx, postID)
-	if err != nil {
-		return err
-	}
-
 	// Get the stored image path before deletion
 	imagePath, _ := s.postRepo.GetImagePath(ctx, postID)
 
@@ -192,10 +184,8 @@ func (s *Service) DeletePost(ctx context.Context, postID string) error {
 		_ = s.imageHandler.Delete(imagePath) // Best effort, don't fail if image deletion fails
 	}
 
-	// Decrement user's post count asynchronously (non-blocking)
-	go func() {
-		_ = s.userService.DecrementPostCount(context.Background(), post.UserID)
-	}()
+	// Note: post_count is automatically decremented by database trigger
+	// (see migration 009_user_add_counter_triggers.sql)
 
 	return nil
 }

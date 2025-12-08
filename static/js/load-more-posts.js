@@ -152,14 +152,24 @@
 
                 offset += posts.length;
 
-                // Update button data-offset and page counter if present
+                // Update button data-offset and page counter (robustly)
                 try {
                     if (sourceBtn) sourceBtn.setAttribute('data-offset', offset);
-                    const counter = document.getElementById('posts-counter');
-                    const totalAttr = sourceBtn ? sourceBtn.getAttribute('data-total') : null;
-                    const total = totalAttr ? parseInt(totalAttr) : null;
+
+                    // Prefer a counter element that's colocated with the button
+                    let counter = null;
+                    if (sourceBtn) {
+                        const container = sourceBtn.closest('.load-more-container');
+                        if (container) counter = container.querySelector('.pagination-counter');
+                    }
+                    // Fallback to global id-based counter
+                    if (!counter) counter = document.getElementById('posts-counter');
+
                     if (counter) {
-                        counter.textContent = total ? `${offset}/${total}` : `${offset}`;
+                        // Parse existing value like "12/100" or "12" and keep total if present
+                        const parts = counter.textContent.split('/').map(s => s.trim());
+                        const totalPart = parts.length > 1 ? parts[1] : null;
+                        counter.textContent = totalPart ? `${offset}/${totalPart}` : `${offset}`;
                     }
                 } catch (e) {
                     // ignore DOM update failures
@@ -167,6 +177,9 @@
 
                 loadMoreBtn.textContent = 'Show More';
                 loadMoreBtn.disabled = false;
+
+                // Update user stats after loading more posts
+                await updateUserStats();
             } catch (err) {
                 console.error('Error loading more posts:', err);
                 loadMoreBtn.textContent = 'Show More';
