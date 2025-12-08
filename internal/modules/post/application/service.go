@@ -171,6 +171,11 @@ func (s *Service) UpdatePost(ctx context.Context, postID string, title, content 
 
 // DeletePost deletes a post.
 func (s *Service) DeletePost(ctx context.Context, postID string) error {
+	// Verify post exists first so we return a not-found error when appropriate
+	if _, err := s.postRepo.GetByID(ctx, postID); err != nil {
+		return err
+	}
+
 	// Get the stored image path before deletion
 	imagePath, _ := s.postRepo.GetImagePath(ctx, postID)
 

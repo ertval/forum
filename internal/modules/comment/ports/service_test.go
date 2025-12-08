@@ -6,46 +6,38 @@ import (
 	"testing"
 )
 
-// This test file verifies that the interfaces are properly defined and can be implemented
-func TestCommentServiceInterface(t *testing.T) {
-	// This test ensures that the CommentService interface is properly defined
-	// and that we can create a variable of the interface type
+// Compile-time interface conformance assertions and lightweight mocks.
+// These tests ensure the input/output ports for the comment module remain stable.
 
-	var commentService CommentService
-	if commentService != nil {
-		t.Error("CommentService interface should be usable as a nil variable")
-	}
-}
+// Ensure our mock types implement the interfaces at compile time.
+var _ CommentService = (*mockCommentService)(nil)
+var _ CommentRepository = (*mockCommentRepository)(nil)
 
-func TestCommentRepositoryInterface(t *testing.T) {
-	// This test ensures that the CommentRepository interface is properly defined
-	var commentRepo CommentRepository
-	if commentRepo != nil {
-		t.Error("CommentRepository interface should be usable as a nil variable")
-	}
-}
-
-// Mock implementations for interface compatibility testing
 type mockCommentService struct{}
 
-func (m *mockCommentService) CreateComment(ctx context.Context, postID, userID int, content string) (*domain.Comment, error) {
+func (m *mockCommentService) CreateComment(ctx context.Context, postPublicID string, userID int, content string) (*domain.Comment, error) {
 	return nil, nil
 }
-
-func (m *mockCommentService) GetComment(ctx context.Context, commentID int) (*domain.Comment, error) {
+func (m *mockCommentService) GetComment(ctx context.Context, commentPublicID string) (*domain.Comment, error) {
 	return nil, nil
 }
-
-func (m *mockCommentService) UpdateComment(ctx context.Context, commentID int, content string) error {
+func (m *mockCommentService) UpdateComment(ctx context.Context, commentPublicID string, content string) error {
 	return nil
 }
-
-func (m *mockCommentService) DeleteComment(ctx context.Context, commentID int) error {
+func (m *mockCommentService) DeleteComment(ctx context.Context, commentPublicID string) error {
 	return nil
 }
-
-func (m *mockCommentService) ListCommentsByPost(ctx context.Context, postID int) ([]*domain.Comment, error) {
+func (m *mockCommentService) ListCommentsByPost(ctx context.Context, postPublicID string) ([]*domain.Comment, error) {
 	return nil, nil
+}
+func (m *mockCommentService) ListCommentsByUser(ctx context.Context, userPublicID string) ([]*domain.Comment, error) {
+	return nil, nil
+}
+func (m *mockCommentService) ListCommentsByUserPaginated(ctx context.Context, userPublicID string, limit, offset int) ([]*domain.Comment, error) {
+	return nil, nil
+}
+func (m *mockCommentService) CountCommentsByUser(ctx context.Context, userPublicID string) (int, error) {
+	return 0, nil
 }
 
 type mockCommentRepository struct{}
@@ -53,98 +45,41 @@ type mockCommentRepository struct{}
 func (m *mockCommentRepository) Create(ctx context.Context, comment *domain.Comment) error {
 	return nil
 }
-
-func (m *mockCommentRepository) GetByID(ctx context.Context, commentID int) (*domain.Comment, error) {
+func (m *mockCommentRepository) GetByPublicID(ctx context.Context, commentPublicID string) (*domain.Comment, error) {
 	return nil, nil
 }
-
 func (m *mockCommentRepository) Update(ctx context.Context, comment *domain.Comment) error {
 	return nil
 }
-
-func (m *mockCommentRepository) Delete(ctx context.Context, commentID int) error {
+func (m *mockCommentRepository) DeleteByPublicID(ctx context.Context, commentPublicID string) error {
 	return nil
 }
-
-func (m *mockCommentRepository) ListByPostID(ctx context.Context, postID int) ([]*domain.Comment, error) {
+func (m *mockCommentRepository) ListByPostPublicID(ctx context.Context, postPublicID string) ([]*domain.Comment, error) {
 	return nil, nil
 }
-
-func TestCommentServiceInterfaceMethods(t *testing.T) {
-	// Create context for testing
-	ctx := context.Background()
-
-	// Test that we can call interface methods on a variable of the interface type
-	service := &mockCommentService{}
-
-	// Test each method signature
-	_, err := service.CreateComment(ctx, 1, 1, "test content")
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	_, err = service.GetComment(ctx, 1)
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	err = service.UpdateComment(ctx, 1, "updated content")
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	err = service.DeleteComment(ctx, 1)
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	_, err = service.ListCommentsByPost(ctx, 1)
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
+func (m *mockCommentRepository) ListByUser(ctx context.Context, userID int) ([]*domain.Comment, error) {
+	return nil, nil
+}
+func (m *mockCommentRepository) ListByUserPaginated(ctx context.Context, userID int, limit, offset int) ([]*domain.Comment, error) {
+	return nil, nil
+}
+func (m *mockCommentRepository) CountByUser(ctx context.Context, userID int) (int, error) {
+	return 0, nil
 }
 
-func TestCommentRepositoryInterfaceMethods(t *testing.T) {
-	// Create context for testing
+func TestInterfaceConformance(t *testing.T) {
+	// The compile-time assertions above are sufficient; this runtime test simply
+	// exercises the mock implementations to avoid dead-code elimination in some
+	// toolchains and provides a single smoke-check during `go test`.
 	ctx := context.Background()
 
-	// Create mock repository
+	svc := &mockCommentService{}
 	repo := &mockCommentRepository{}
 
-	// Test that we can call interface methods on a variable of the interface type
-	var comment *domain.Comment
-	var comments []*domain.Comment
-	var err error
-
-	// Test Create method
-	err = repo.Create(ctx, comment)
-	if err != nil {
-		// Expected to be not implemented in mock
+	if _, err := svc.CreateComment(ctx, "post-uuid", 1, "x"); err != nil {
+		t.Fatalf("mock service CreateComment returned error: %v", err)
 	}
-
-	// Test GetByID method
-	comment, err = repo.GetByID(ctx, 1)
-	if err != nil {
-		// Expected to be not implemented in mock
+	if _, err := repo.GetByPublicID(ctx, "c-uuid"); err != nil {
+		t.Fatalf("mock repo GetByPublicID returned error: %v", err)
 	}
-
-	// Test Update method
-	err = repo.Update(ctx, comment)
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	// Test Delete method
-	err = repo.Delete(ctx, 1)
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	// Test ListByPostID method
-	comments, err = repo.ListByPostID(ctx, 1)
-	if err != nil {
-		// Expected to be not implemented in mock
-	}
-
-	_ = comments // Use the variable to avoid unused variable warning
 }

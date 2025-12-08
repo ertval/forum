@@ -94,6 +94,11 @@ func (s *Service) UpdateComment(ctx context.Context, commentPublicID string, con
 
 // DeleteComment deletes a comment.
 func (s *Service) DeleteComment(ctx context.Context, commentPublicID string) error {
+	// Verify the comment exists first so we return a not-found error when appropriate
+	if _, err := s.commentRepo.GetByPublicID(ctx, commentPublicID); err != nil {
+		return err
+	}
+
 	// Delete the comment
 	if err := s.commentRepo.DeleteByPublicID(ctx, commentPublicID); err != nil {
 		return err
