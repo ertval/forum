@@ -32,6 +32,18 @@
 
 .comment-date {
     color: #7a7a7a;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.edited-badge {
+    color: #9a9a9a;
+    font-size: 0.85em;
+    font-style: italic;
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
+    background: rgba(163, 217, 197, 0.15);
 }
 
 /* Comment context link styled like post titles */

@@ -83,6 +83,7 @@ func (s *Service) UpdateComment(ctx context.Context, commentPublicID string, con
 		Content:   content,
 		CreatedAt: existingComment.CreatedAt,
 		UpdatedAt: time.Now(),
+		EditCount: existingComment.EditCount, // Will be incremented by repository
 	}
 
 	if err := updatedComment.Validate(); err != nil {

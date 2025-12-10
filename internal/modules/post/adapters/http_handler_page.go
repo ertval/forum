@@ -335,6 +335,7 @@ func (h *HTTPHandler) renderPostDetail(w http.ResponseWriter, r *http.Request, p
 					"Content":        comment.Content,
 					"CreatedAt":      comment.CreatedAt,
 					"UpdatedAt":      comment.UpdatedAt,
+					"IsEdited":       comment.IsEdited(),
 					"Likes":          0,
 					"Dislikes":       0,
 				}

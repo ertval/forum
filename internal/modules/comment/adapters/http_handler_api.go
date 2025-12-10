@@ -76,12 +76,14 @@ func (h *HTTPHandler) CreateCommentAPI(w http.ResponseWriter, r *http.Request) {
 		UserID    int    `json:"user_id"`
 		Content   string `json:"content"`
 		CreatedAt string `json:"created_at"`
+		IsEdited  bool   `json:"is_edited"`
 	}{
 		ID:        comment.PublicID,
 		PostID:    comment.PublicPostID,
 		UserID:    comment.UserID,
 		Content:   comment.Content,
 		CreatedAt: comment.CreatedAt.Format(time.RFC3339),
+		IsEdited:  comment.IsEdited(),
 	}
 
 	h.writeJSON(w, http.StatusCreated, resp)
@@ -115,6 +117,7 @@ func (h *HTTPHandler) GetCommentAPI(w http.ResponseWriter, r *http.Request) {
 		Content   string `json:"content"`
 		CreatedAt string `json:"created_at"`
 		UpdatedAt string `json:"updated_at"`
+		IsEdited  bool   `json:"is_edited"`
 	}{
 		ID:        comment.PublicID,
 		PostID:    comment.PublicPostID,
@@ -122,6 +125,7 @@ func (h *HTTPHandler) GetCommentAPI(w http.ResponseWriter, r *http.Request) {
 		Content:   comment.Content,
 		CreatedAt: comment.CreatedAt.Format(time.RFC3339),
 		UpdatedAt: comment.UpdatedAt.Format(time.RFC3339),
+		IsEdited:  comment.IsEdited(),
 	}
 
 	h.writeJSON(w, http.StatusOK, resp)
@@ -194,12 +198,14 @@ func (h *HTTPHandler) UpdateCommentAPI(w http.ResponseWriter, r *http.Request) {
 		UserID    int    `json:"user_id"`
 		Content   string `json:"content"`
 		UpdatedAt string `json:"updated_at"`
+		IsEdited  bool   `json:"is_edited"`
 	}{
 		ID:        existingComment.PublicID,
 		PostID:    existingComment.PublicPostID,
 		UserID:    existingComment.UserID,
 		Content:   req.Content,
 		UpdatedAt: time.Now().Format(time.RFC3339),
+		IsEdited:  true, // Always edited after update
 	}
 
 	h.writeJSON(w, http.StatusOK, resp)
@@ -283,6 +289,7 @@ func (h *HTTPHandler) ListCommentsByPostAPI(w http.ResponseWriter, r *http.Reque
 		Content   string `json:"content"`
 		CreatedAt string `json:"created_at"`
 		UpdatedAt string `json:"updated_at"`
+		IsEdited  bool   `json:"is_edited"`
 	}
 
 	for _, comment := range comments {
@@ -293,6 +300,7 @@ func (h *HTTPHandler) ListCommentsByPostAPI(w http.ResponseWriter, r *http.Reque
 			Content   string `json:"content"`
 			CreatedAt string `json:"created_at"`
 			UpdatedAt string `json:"updated_at"`
+			IsEdited  bool   `json:"is_edited"`
 		}{
 			ID:        comment.PublicID,
 			PostID:    comment.PublicPostID,
@@ -300,6 +308,7 @@ func (h *HTTPHandler) ListCommentsByPostAPI(w http.ResponseWriter, r *http.Reque
 			Content:   comment.Content,
 			CreatedAt: comment.CreatedAt.Format(time.RFC3339),
 			UpdatedAt: comment.UpdatedAt.Format(time.RFC3339),
+			IsEdited:  comment.IsEdited(),
 		}
 		commentsResp = append(commentsResp, commentResp)
 	}
@@ -312,6 +321,7 @@ func (h *HTTPHandler) ListCommentsByPostAPI(w http.ResponseWriter, r *http.Reque
 			Content   string `json:"content"`
 			CreatedAt string `json:"created_at"`
 			UpdatedAt string `json:"updated_at"`
+			IsEdited  bool   `json:"is_edited"`
 		} `json:"comments"`
 	}{
 		Comments: commentsResp,

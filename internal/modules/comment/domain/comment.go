@@ -15,6 +15,7 @@ type Comment struct {
 	Content   string    `json:"content"`    // Comment text content
 	CreatedAt time.Time `json:"created_at"` // Comment creation timestamp
 	UpdatedAt time.Time `json:"updated_at"` // Last update timestamp
+	EditCount int       `json:"edit_count"` // Number of times the comment has been edited
 	// For API responses - public UUIDs of related entities
 	PublicPostID string `json:"post_id,omitempty"` // Public UUID of the post
 	PublicUserID string `json:"user_id,omitempty"` // Public UUID of the author
@@ -38,4 +39,9 @@ func (c *Comment) Validate() error {
 	}
 
 	return nil
+}
+
+// IsEdited returns true if the comment has been edited after creation.
+func (c *Comment) IsEdited() bool {
+	return c.EditCount > 0
 }

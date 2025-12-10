@@ -72,7 +72,7 @@
                 <article class="comment" id="comment-{{.PublicID}}">
                     <div class="comment-header">
                         <span class="comment-author">{{.AuthorUsername}}</span>
-                        <span class="comment-date">{{.CreatedAt.Format "Jan 02, 2006 at 3:04 PM"}}</span>
+                        <span class="comment-date">{{if .IsEdited}}{{.UpdatedAt.Format "Jan 02, 2006 at 3:04:00 PM"}}{{else}}{{.CreatedAt.Format "Jan 02, 2006 at 3:04 PM"}}{{end}}{{if .IsEdited}}<span class="edited-badge" title="This comment has been edited">✏️ edited</span>{{end}}</span>
                     </div>
                     <div class="comment-content">
                         {{.Content}}

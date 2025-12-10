@@ -15,7 +15,9 @@
             article.className = 'comment';
             article.id = `comment-${comment.PublicID}`;
 
-            const commentDate = new Date(comment.CreatedAt);
+            // Use UpdatedAt if edited, otherwise CreatedAt
+            const dateToShow = comment.IsEdited ? comment.UpdatedAt : comment.CreatedAt;
+            const commentDate = new Date(dateToShow);
             const formattedDate = commentDate.toLocaleDateString('en-US', {
                 year: 'numeric',
                 month: 'short',
@@ -25,13 +27,15 @@
                 hour12: true
             });
 
+            const editedBadge = comment.IsEdited ? '<span class="edited-badge" title="This comment has been edited">✏️ edited</span>' : '';
+
             article.innerHTML = `
                 <div class="comment-context">
                     <p>On post: <a class="comment-post-link" href="/posts/${comment.PostPublicID}">${comment.PostTitle}</a> by <span class="comment-post-author">${comment.PostAuthorUsername}</span></p>
                 </div>
                 <div class="comment-header">
                     <span class="comment-author">${comment.AuthorUsername}</span>
-                    <span class="comment-date">${formattedDate}</span>
+                    <span class="comment-date">${formattedDate}${editedBadge}</span>
                 </div>
                 <div class="comment-content">
                     ${comment.Content}

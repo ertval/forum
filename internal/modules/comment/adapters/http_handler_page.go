@@ -157,6 +157,7 @@ func (h *HTTPHandler) MyCommentsPage(w http.ResponseWriter, r *http.Request) {
 					"PostCategories":     postCategories,
 					"CreatedAt":          comment.CreatedAt,
 					"UpdatedAt":          comment.UpdatedAt,
+					"IsEdited":           comment.IsEdited(),
 					"Likes":              0,
 					"Dislikes":           0,
 				}
@@ -291,6 +292,7 @@ func (h *HTTPHandler) LoadMoreCommentsAPI(w http.ResponseWriter, r *http.Request
 			"PostAuthorUsername": postAuthorUsername,
 			"CreatedAt":          comment.CreatedAt,
 			"UpdatedAt":          comment.UpdatedAt,
+			"IsEdited":           comment.IsEdited(),
 			"Likes":              0,
 			"Dislikes":           0,
 		}

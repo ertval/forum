@@ -43,7 +43,7 @@ func (r *SQLiteCommentRepository) Create(ctx context.Context, comment *domain.Co
 // GetByPublicID retrieves a comment by its public UUID.
 func (r *SQLiteCommentRepository) GetByPublicID(ctx context.Context, commentPublicID string) (*domain.Comment, error) {
 	row := r.db.QueryRowContext(ctx, `
-		SELECT id, public_id, post_id, author_id, content, created_at, updated_at
+		SELECT id, public_id, post_id, author_id, content, created_at, updated_at, edit_count
 		FROM comments
 		WHERE public_id = ?
 	`, commentPublicID)
@@ -57,6 +57,7 @@ func (r *SQLiteCommentRepository) GetByPublicID(ctx context.Context, commentPubl
 		&comment.Content,
 		&comment.CreatedAt,
 		&comment.UpdatedAt,
+		&comment.EditCount,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -70,11 +71,14 @@ func (r *SQLiteCommentRepository) GetByPublicID(ctx context.Context, commentPubl
 
 // Update updates an existing comment.
 func (r *SQLiteCommentRepository) Update(ctx context.Context, comment *domain.Comment) error {
+	// Only increment edit_count if content actually changed
 	_, err := r.db.ExecContext(ctx, `
 		UPDATE comments
-		SET content = ?, updated_at = CURRENT_TIMESTAMP
+		SET content = ?, 
+		    updated_at = CURRENT_TIMESTAMP, 
+		    edit_count = CASE WHEN content != ? THEN edit_count + 1 ELSE edit_count END
 		WHERE public_id = ?
-	`, comment.Content, comment.PublicID)
+	`, comment.Content, comment.Content, comment.PublicID)
 	return err
 }
 
@@ -90,7 +94,7 @@ func (r *SQLiteCommentRepository) DeleteByPublicID(ctx context.Context, commentP
 // ListByPostPublicID retrieves all comments for a post by the post's public UUID.
 func (r *SQLiteCommentRepository) ListByPostPublicID(ctx context.Context, postPublicID string) ([]*domain.Comment, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT c.id, c.public_id, c.post_id, c.author_id, c.content, c.created_at, c.updated_at
+		SELECT c.id, c.public_id, c.post_id, c.author_id, c.content, c.created_at, c.updated_at, c.edit_count
 		FROM comments c
 		JOIN posts p ON c.post_id = p.id
 		WHERE p.public_id = ?
@@ -112,6 +116,7 @@ func (r *SQLiteCommentRepository) ListByPostPublicID(ctx context.Context, postPu
 			&comment.Content,
 			&comment.CreatedAt,
 			&comment.UpdatedAt,
+			&comment.EditCount,
 		)
 		if err != nil {
 			return nil, err
@@ -125,7 +130,7 @@ func (r *SQLiteCommentRepository) ListByPostPublicID(ctx context.Context, postPu
 // ListByUser retrieves all comments made by a specific user.
 func (r *SQLiteCommentRepository) ListByUser(ctx context.Context, userID int) ([]*domain.Comment, error) {
 	query := `
-		SELECT c.id, c.public_id, c.post_id, c.author_id, c.content, c.created_at, c.updated_at, p.public_id as post_public_id
+		SELECT c.id, c.public_id, c.post_id, c.author_id, c.content, c.created_at, c.updated_at, c.edit_count, p.public_id as post_public_id
 		FROM comments c
 		INNER JOIN posts p ON c.post_id = p.id
 		WHERE c.author_id = ?
@@ -150,6 +155,7 @@ func (r *SQLiteCommentRepository) ListByUser(ctx context.Context, userID int) ([
 			&comment.Content,
 			&comment.CreatedAt,
 			&comment.UpdatedAt,
+			&comment.EditCount,
 			&postPublicID,
 		)
 		if err != nil {
@@ -165,7 +171,7 @@ func (r *SQLiteCommentRepository) ListByUser(ctx context.Context, userID int) ([
 // ListByUserPaginated retrieves comments made by a user with limit and offset.
 func (r *SQLiteCommentRepository) ListByUserPaginated(ctx context.Context, userID int, limit, offset int) ([]*domain.Comment, error) {
 	query := `
-		SELECT c.id, c.public_id, c.post_id, c.author_id, c.content, c.created_at, c.updated_at, p.public_id as post_public_id
+		SELECT c.id, c.public_id, c.post_id, c.author_id, c.content, c.created_at, c.updated_at, c.edit_count, p.public_id as post_public_id
 		FROM comments c
 		INNER JOIN posts p ON c.post_id = p.id
 		WHERE c.author_id = ?
@@ -191,6 +197,7 @@ func (r *SQLiteCommentRepository) ListByUserPaginated(ctx context.Context, userI
 			&comment.Content,
 			&comment.CreatedAt,
 			&comment.UpdatedAt,
+			&comment.EditCount,
 			&postPublicID,
 		)
 		if err != nil {
