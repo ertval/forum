@@ -173,3 +173,13 @@ func (s *Service) ExistsByUsername(ctx context.Context, username string) (bool, 
 func (s *Service) SyncAllCounters(ctx context.Context) error {
 	return s.userRepo.SyncAllCounters(ctx)
 }
+
+// IncrementReactionCount atomically increments the user's reaction count.
+func (s *Service) IncrementReactionCount(ctx context.Context, userID int) error {
+	return s.userRepo.IncrementReactionCount(ctx, userID)
+}
+
+// DecrementReactionCount atomically decrements the user's reaction count.
+func (s *Service) DecrementReactionCount(ctx context.Context, userID int) error {
+	return s.userRepo.DecrementReactionCount(ctx, userID)
+}

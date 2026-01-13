@@ -59,4 +59,10 @@ type UserService interface {
 	// SyncAllCounters recalculates and updates all post_count and comment_count values.
 	// This should be called on application startup to ensure data integrity.
 	SyncAllCounters(ctx context.Context) error
+
+	// IncrementReactionCount atomically increments the user's reaction count.
+	IncrementReactionCount(ctx context.Context, userID int) error
+
+	// DecrementReactionCount atomically decrements the user's reaction count.
+	DecrementReactionCount(ctx context.Context, userID int) error
 }

@@ -136,6 +136,14 @@ func (m *MockUserService) ExistsByUsername(ctx context.Context, username string)
 	return false, nil
 }
 
+func (m *MockUserService) IncrementReactionCount(ctx context.Context, userID int) error {
+	return nil
+}
+
+func (m *MockUserService) DecrementReactionCount(ctx context.Context, userID int) error {
+	return nil
+}
+
 func (m *MockUserService) SyncAllCounters(ctx context.Context) error {
 	return nil
 }

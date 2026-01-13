@@ -14,21 +14,23 @@ import (
 
 // MockUserService implements the UserService interface for testing
 type MockUserService struct {
-	getByIDFn               func(ctx context.Context, userID int) (*domain.User, error)
-	getByPublicIDFn         func(ctx context.Context, publicID string) (*domain.User, error)
-	getByUsernameFn         func(ctx context.Context, username string) (*domain.User, error)
-	getByEmailFn            func(ctx context.Context, email string) (*domain.User, error)
-	createUserFn            func(ctx context.Context, email, username, passwordHash string) (int, error)
-	updateRoleFn            func(ctx context.Context, userID int, newRole domain.Role) error
-	deactivateUserFn        func(ctx context.Context, userID int) error
-	activateUserFn          func(ctx context.Context, userID int) error
-	listUsersFn             func(ctx context.Context, offset, limit int) ([]*domain.User, error)
-	incrementPostCountFn    func(ctx context.Context, userID int) error
-	decrementPostCountFn    func(ctx context.Context, userID int) error
-	incrementCommentCountFn func(ctx context.Context, userID int) error
-	decrementCommentCountFn func(ctx context.Context, userID int) error
-	existsByEmailFn         func(ctx context.Context, email string) (bool, error)
-	existsByUsernameFn      func(ctx context.Context, username string) (bool, error)
+	getByIDFn                func(ctx context.Context, userID int) (*domain.User, error)
+	getByPublicIDFn          func(ctx context.Context, publicID string) (*domain.User, error)
+	getByUsernameFn          func(ctx context.Context, username string) (*domain.User, error)
+	getByEmailFn             func(ctx context.Context, email string) (*domain.User, error)
+	createUserFn             func(ctx context.Context, email, username, passwordHash string) (int, error)
+	updateRoleFn             func(ctx context.Context, userID int, newRole domain.Role) error
+	deactivateUserFn         func(ctx context.Context, userID int) error
+	activateUserFn           func(ctx context.Context, userID int) error
+	listUsersFn              func(ctx context.Context, offset, limit int) ([]*domain.User, error)
+	incrementPostCountFn     func(ctx context.Context, userID int) error
+	decrementPostCountFn     func(ctx context.Context, userID int) error
+	incrementCommentCountFn  func(ctx context.Context, userID int) error
+	decrementCommentCountFn  func(ctx context.Context, userID int) error
+	existsByEmailFn          func(ctx context.Context, email string) (bool, error)
+	existsByUsernameFn       func(ctx context.Context, username string) (bool, error)
+	incrementReactionCountFn func(ctx context.Context, userID int) error
+	decrementReactionCountFn func(ctx context.Context, userID int) error
 }
 
 func (m *MockUserService) GetByID(ctx context.Context, userID int) (*domain.User, error) {
@@ -134,6 +136,20 @@ func (m *MockUserService) ExistsByUsername(ctx context.Context, username string)
 		return m.existsByUsernameFn(ctx, username)
 	}
 	return false, nil
+}
+
+func (m *MockUserService) IncrementReactionCount(ctx context.Context, userID int) error {
+	if m.incrementReactionCountFn != nil {
+		return m.incrementReactionCountFn(ctx, userID)
+	}
+	return nil
+}
+
+func (m *MockUserService) DecrementReactionCount(ctx context.Context, userID int) error {
+	if m.decrementReactionCountFn != nil {
+		return m.decrementReactionCountFn(ctx, userID)
+	}
+	return nil
 }
 
 func (m *MockUserService) SyncAllCounters(ctx context.Context) error {
