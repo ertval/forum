@@ -89,7 +89,6 @@ uploads/
 static/uploads/
 
 # AI related files
-.agents/
 .github/
 .claude
 .qwen
